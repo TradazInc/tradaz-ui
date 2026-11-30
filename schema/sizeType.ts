@@ -45,7 +45,9 @@ export type GetAllSizeTypeOutputData = z.infer<
 >;
 
 // Create
+// sizes keep their id so the api updates them instead of creating new ones
 export const CreateSizeInputSchema = z.object({
+  id: z.cuid2().optional(),
   value: z
     .string({ error: "value is required" })
     .min(1, { error: "value must be at least 1 letter long" }),
@@ -75,17 +77,7 @@ export const UpdateSizeTypeParamSchema = z.object({
   id: z.cuid2(),
 });
 
-export const UpdateSizeTypeInputSchema = z.object({
-  name: z
-    .string()
-    .min(3, { error: "name must be at least 3 letters long" })
-    .optional(),
-
-  sizes: z
-    .array(CreateSizeInputSchema.extend({ id: z.cuid2().optional() }))
-    .min(1, { error: "add at least one size" })
-    .optional(),
-});
+export const UpdateSizeTypeInputSchema = CreateSizeTypeInputSchema.partial();
 export type UpdateSizeTypeInputData = z.input<typeof UpdateSizeTypeInputSchema>;
 export const UpdateSizeTypeOutputSchema = CreateSizeTypeOutputSchema;
 
@@ -108,3 +100,11 @@ export const emptySizeType: CreateSizeTypeInputData = {
   name: "",
   sizes: [emptySize],
 };
+
+export const formSizeType = (sizeType: {
+  name: string;
+  sizes: SizeOutputData[];
+}): CreateSizeTypeInputData => ({
+  name: sizeType.name,
+  sizes: sizeType.sizes.map(({ id, value }) => ({ id, value })),
+});

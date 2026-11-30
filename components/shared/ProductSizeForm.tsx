@@ -7,12 +7,12 @@ import {
   useUpdateSizeType,
 } from "@/hooks/sizeType";
 import {
+  CreateSizeTypeInputData,
+  CreateSizeTypeInputSchema,
   emptySize,
   emptySizeType,
   formSizeType,
   GetAllSizeTypeOutputData,
-  SizeTypeFormData,
-  SizeTypeFormSchema,
 } from "@/schema/sizeType";
 import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
@@ -54,8 +54,8 @@ export const productSizeDialog = createOverlay<Props>(
       getValues,
       handleSubmit,
       formState: { errors, isSubmitting, isValid },
-    } = useForm<SizeTypeFormData>({
-      resolver: standardSchemaResolver(SizeTypeFormSchema),
+    } = useForm<CreateSizeTypeInputData>({
+      resolver: standardSchemaResolver(CreateSizeTypeInputSchema),
       defaultValues: sizeType ? formSizeType(sizeType) : emptySizeType,
       mode: "onBlur",
     });
@@ -76,7 +76,7 @@ export const productSizeDialog = createOverlay<Props>(
       } catch {} // Error displayed by toaster
     };
 
-    const save = (data: SizeTypeFormData) =>
+    const save = (data: CreateSizeTypeInputData) =>
       sizeType ? update.trigger({ id: sizeType.id, data }) : add.trigger(data);
 
     const onSubmit = handleSubmit(async (sizeTypeData) => {
