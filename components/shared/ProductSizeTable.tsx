@@ -20,7 +20,7 @@ import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import ProductSizeSquare from "./ProductSizeSquare";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
+import { EditProductSizeButton } from "./ProductSizeForm";
 
 interface Props {
   initialSizeTypes: Promise<GetAllSizeTypeOutputData[]>;
@@ -92,7 +92,7 @@ const ProductSizeTable = ({ initialSizeTypes, businessId }: Props) => {
                   </Table.Cell>
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton />
+                      <EditProductSizeButton sizeType={sizeType} />
                       <DeleteIconButton
                         onClick={() => handleDelete(sizeType.id)}
                         disabled={isMutating}
