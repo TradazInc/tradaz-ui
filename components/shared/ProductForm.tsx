@@ -40,7 +40,6 @@ import { useParams, useRouter } from "next/navigation";
 import { useId, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { useSWRConfig } from "swr";
 import FormInputGrid from "./FormInputGrid";
 import HeaderText from "./HeaderText";
 import {
@@ -58,7 +57,6 @@ interface Props {
 
 const ProductForm = ({ product }: Props) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { mutate } = useSWRConfig();
   const add = useAddProduct(businessId);
   const update = useUpdateProduct(businessId);
   const removeVariation = useRemoveVariation(businessId);
