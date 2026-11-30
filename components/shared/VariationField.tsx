@@ -1,6 +1,6 @@
 "use client";
 
-import { emptyVariation, ProductFormData } from "@/schema/product";
+import { emptyVariation, CreateProductInputData } from "@/schema/product";
 import { GetAllSizeTypeOutputData } from "@/schema/sizeType";
 import {
   Box,
@@ -34,13 +34,16 @@ import FormInputGrid from "./FormInputGrid";
 import TeamVariationField from "./TeamVariationField";
 
 interface Props {
-  control: Control<ProductFormData>;
-  errors: FieldErrors<ProductFormData>;
-  getValues: UseFormGetValues<ProductFormData>;
+  control: Control<CreateProductInputData>;
+  errors: FieldErrors<CreateProductInputData>;
+  getValues: UseFormGetValues<CreateProductInputData>;
   sizeTypes: GetAllSizeTypeOutputData["data"];
   isLoading: boolean;
   onDeleteVariation?: (index: number) => Promise<void>;
-  onDeleteTeamVariation?: (variationIndex: number, index: number) => Promise<void>;
+  onDeleteTeamVariation?: (
+    variationIndex: number,
+    index: number,
+  ) => Promise<void>;
   isDeleting?: boolean;
   keepLastRow?: boolean;
 }

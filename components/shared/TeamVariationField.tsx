@@ -1,6 +1,6 @@
 "use client";
 
-import { emptyTeamVariation, ProductFormData } from "@/schema/product";
+import { emptyTeamVariation, CreateProductInputData } from "@/schema/product";
 import { useStores } from "@/hooks/store";
 import {
   Button,
@@ -24,8 +24,8 @@ import {
 import { LuPlus, LuTrash2 } from "react-icons/lu";
 
 interface Props {
-  control: Control<ProductFormData>;
-  errors: FieldErrors<ProductFormData>;
+  control: Control<CreateProductInputData>;
+  errors: FieldErrors<CreateProductInputData>;
   variationIndex: number;
   onDelete?: (index: number) => Promise<void>;
   isDeleting?: boolean;
