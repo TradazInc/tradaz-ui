@@ -70,3 +70,12 @@ export const emptyPointsConfig: CreatePointsConfigInputData = {
   maxOrderValue: 0,
   rewardPercentage: 0,
 };
+
+export const formPointsConfig = (
+  pointsConfig: GetPointsConfigOutputData,
+): CreatePointsConfigInputData => ({
+  name: pointsConfig.name,
+  minOrderValue: pointsConfig.minOrderValue,
+  maxOrderValue: pointsConfig.maxOrderValue,
+  rewardPercentage: pointsConfig.rewardPercentage,
+});
