@@ -304,6 +304,10 @@ export const DeleteVariationParamSchema = z.object({
 export type DeleteVariationParamData = z.infer<
   typeof DeleteVariationParamSchema
 >;
+export const DeleteVariationOutputSchema = z.object({
+  id: z.cuid2(),
+  productId: z.cuid2(),
+});
 
 export const DeleteTeamVariationParamSchema = z.object({
   id: z.cuid2(),
@@ -311,6 +315,19 @@ export const DeleteTeamVariationParamSchema = z.object({
 export type DeleteTeamVariationParamData = z.infer<
   typeof DeleteTeamVariationParamSchema
 >;
+export const DeleteTeamVariationOutputSchema = z.object({
+  id: z.cuid2(),
+  productId: z.cuid2(),
+});
+
+export const DeleteProductImageInputSchema = z.array(z.cuid2()).nonempty();
+export type DeleteProductImageInputData = z.infer<
+  typeof DeleteProductImageInputSchema
+>;
+export const DeleteProductImageOutputSchema = z.object({
+  count: z.number(),
+  productId: z.cuid2(),
+});
 
 export const emptyProduct: CreateProductInputData = {
   name: "",
@@ -335,16 +352,6 @@ export const emptyTeamVariation: CreateTeamVariationInputData = {
   teamId: "",
   quantity: 0,
 };
-
-// Delete Images (body of ids)
-export const DeleteProductImageInputSchema = z.array(z.cuid2()).nonempty();
-export type DeleteProductImageInputData = z.infer<
-  typeof DeleteProductImageInputSchema
->;
-
-export const DeleteProductImageOutputSchema = z.object({
-  count: z.number(),
-});
 
 export function formProduct(
   product: GetProductOutputData,

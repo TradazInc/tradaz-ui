@@ -120,6 +120,8 @@ import {
   UpdateProductStatusInputSchema,
   UpdateProductStatusOutputSchema,
   UpdateProductStatusParamSchema,
+  DeleteTeamVariationOutputSchema,
+  DeleteVariationOutputSchema,
 } from "@/schema/product";
 import {
   CreateProductCategoryInputSchema,
@@ -361,9 +363,11 @@ export const schema = createSchema(
     },
     "@delete/api/products/variations/:id": {
       params: DeleteVariationParamSchema,
+      output: DeleteVariationOutputSchema,
     },
     "@delete/api/products/team-variations/:id": {
       params: DeleteTeamVariationParamSchema,
+      output: DeleteTeamVariationOutputSchema,
     },
     "@post/api/products/image/delete": {
       input: DeleteProductImageInputSchema,

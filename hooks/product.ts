@@ -155,6 +155,8 @@ export const useRemoveProduct = (organizationId: string | undefined) => {
 };
 
 export const useRemoveVariation = (organizationId: string | undefined) => {
+  const { mutate } = useSWRConfig();
+
   return useSWRMutation(
     unstable_serialize(cache.cursorKey(PRODUCT_KEY, { organizationId })),
     (key, { arg }: { arg: string }) =>
@@ -163,12 +165,15 @@ export const useRemoveVariation = (organizationId: string | undefined) => {
         headers: scopeHeaders(organizationId),
         ...apiConfig,
       }),
+    {
+      onSuccess: (data) => mutate(cache.scopedKey(PRODUCT_KEY, data.productId)),
+    },
   );
 };
 
-// The api deletes a store variation within the active store, so each call
-// is scoped to the store that holds it (a product spans several stores)
 export const useRemoveStoreVariation = (organizationId: string | undefined) => {
+  const { mutate } = useSWRConfig();
+
   return useSWRMutation(
     unstable_serialize(cache.cursorKey(PRODUCT_KEY, { organizationId })),
     (key, { arg }: { arg: { id: string; teamId: string } }) =>
@@ -177,10 +182,15 @@ export const useRemoveStoreVariation = (organizationId: string | undefined) => {
         headers: scopeHeaders(organizationId, arg.teamId),
         ...apiConfig,
       }),
+    {
+      onSuccess: (data) => mutate(cache.scopedKey(PRODUCT_KEY, data.productId)),
+    },
   );
 };
 
 export const useRemoveProductImages = (organizationId: string | undefined) => {
+  const { mutate } = useSWRConfig();
+
   return useSWRMutation(
     unstable_serialize(cache.cursorKey(PRODUCT_KEY, { organizationId })),
     (key, { arg }: { arg: DeleteProductImageInputData }) =>
@@ -189,5 +199,8 @@ export const useRemoveProductImages = (organizationId: string | undefined) => {
         headers: scopeHeaders(organizationId),
         ...apiConfig,
       }),
+    {
+      onSuccess: (data) => mutate(cache.scopedKey(PRODUCT_KEY, data.productId)),
+    },
   );
 };

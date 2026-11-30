@@ -137,11 +137,6 @@ const ProductForm = ({ product }: Props) => {
       setValue(`variations.${index}.sizeId`, "", { shouldValidate: true }),
     );
 
-  // Saved rows are deleted right away, then the product detail is refreshed.
-  // Saved ids live in the form values, fields[i].id is react-hook-form's key
-  const refreshProduct = () =>
-    product && mutate(cache.scopedKey(PRODUCT_KEY, product.id));
-
   // deleting a variation deletes its store variations too
   const deleteVariation = async (index: number) => {
     await deleteRow(
@@ -149,7 +144,6 @@ const ProductForm = ({ product }: Props) => {
       (id) => removeVariation.trigger(id),
       "variation",
     );
-    await refreshProduct();
   };
 
   const deleteStoreVariation = async (
@@ -172,7 +166,6 @@ const ProductForm = ({ product }: Props) => {
       (id) => removeStoreVariation.trigger({ id, teamId }),
       "branch quantity",
     );
-    await refreshProduct();
   };
 
   const removeImage = async (index: number) => {
@@ -188,7 +181,6 @@ const ProductForm = ({ product }: Props) => {
         images.filter((_, i) => i !== index),
         { shouldDirty: true, shouldValidate: true },
       );
-      await refreshProduct();
     } catch {} // Error displayed by toaster
   };
 
