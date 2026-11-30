@@ -2,9 +2,15 @@
 
 import { toaster } from "@/components/ui/toaster";
 import { MAX_FILE_SIZE } from "@/data/constants";
-import { useAddExpense } from "@/hooks/expense";
+import { useAddExpense, useUpdateExpense } from "@/hooks/expense";
 import { useStores } from "@/hooks/store";
-import { CreateExpenseInputSchema, emptyExpense } from "@/schema/expense";
+import {
+  CreateExpenseInputData,
+  CreateExpenseInputSchema,
+  emptyExpense,
+  ExpenseOutputData,
+  formExpense,
+} from "@/schema/expense";
 import { computePath } from "@/utilities/computePath";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
@@ -28,9 +34,15 @@ import FormInputGrid from "./FormInputGrid";
 import HeaderText from "./HeaderText";
 import { UploadDialog } from "./UploadDialog";
 
-const ExpenseForm = () => {
+interface Props {
+  expense?: ExpenseOutputData;
+}
+
+const ExpenseForm = ({ expense }: Props) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { trigger, isMutating } = useAddExpense(businessId);
+  const add = useAddExpense(businessId);
+  const update = useUpdateExpense(businessId);
+  const isMutating = add.isMutating || update.isMutating;
   const { data, isLoading, error, mutate } = useStores(businessId);
   const { push } = useRouter();
 
@@ -52,26 +64,29 @@ const ExpenseForm = () => {
     formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: standardSchemaResolver(CreateExpenseInputSchema),
-    defaultValues: emptyExpense,
+    defaultValues: expense ? formExpense(expense) : emptyExpense,
     mode: "onBlur",
   });
 
+  const save = (data: CreateExpenseInputData) =>
+    expense ? update.trigger({ id: expense.id, data }) : add.trigger(data);
+
   const onSubmit = handleSubmit(async (expenseData) => {
-    const promise = toaster.promise(trigger(expenseData), {
+    const promise = toaster.promise(save(expenseData), {
       loading: {
-        title: "Creating expense...",
+        title: expense ? "Updating expense..." : "Creating expense...",
         description: "Please wait",
       },
-      success: (expense) => ({
-        title: "Creation successful",
-        description: `${expense.name} expense has been created`,
+      success: (result) => ({
+        title: expense ? "Update successful" : "Creation successful",
+        description: `${result.name} expense has been ${expense ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
     if (!promise) return;
     try {
       await promise.unwrap();
-      reset(emptyExpense);
+      if (!expense) reset(emptyExpense);
       push(`${computePath(businessId)}/expenses`);
     } catch {} // Error displayed by toaster
   });
@@ -269,7 +284,7 @@ const ExpenseForm = () => {
         disabled={!isValid || isSubmitting || isMutating}
         loading={isSubmitting || isMutating}
       >
-        Submit
+        {expense ? "Update" : "Submit"}
       </Button>
     </Fieldset.Root>
   );

@@ -14,6 +14,15 @@ export const ExpenseOutputSchema = z.object({
   organizationId: z.cuid2(),
   teamId: z.cuid2().nullable(),
 });
+export type ExpenseOutputData = z.infer<typeof ExpenseOutputSchema>;
+
+// Get
+export const GetExpenseParamSchema = z.object({
+  id: z.cuid2(),
+});
+
+export const GetExpenseOutputSchema = ExpenseOutputSchema.nullable();
+export type GetExpenseOutputData = z.infer<typeof GetExpenseOutputSchema>;
 
 // Get All (index paginated)
 export const GetAllExpenseQuerySchema = z.object({
@@ -71,3 +80,13 @@ export const emptyExpense: CreateExpenseInputData = {
   amount: 0,
   recieptUrl: "",
 };
+
+export const formExpense = (
+  expense: ExpenseOutputData,
+): CreateExpenseInputData => ({
+  name: expense.name,
+  description: expense.description,
+  amount: expense.amount,
+  recieptUrl: expense.recieptUrl,
+  teamId: expense.teamId ?? undefined,
+});
