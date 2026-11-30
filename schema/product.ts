@@ -292,7 +292,7 @@ export type UpdateProductStatusInputData = z.infer<
 >;
 export const UpdateProductStatusOutputSchema = ProductOutputBaseSchema;
 
-// Delete
+// Delete (product, variation, team variation and image)
 export const DeleteProductParamSchema = z.object({
   id: z.cuid2(),
 });
