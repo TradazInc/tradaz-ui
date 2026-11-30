@@ -79,22 +79,16 @@ export type CreateTerminalConfigInputData = z.input<
   typeof CreateTerminalConfigInputSchema
 >;
 
-const BasePosConfigInputSchema = z
-  .object({
-    gateway: z.enum([Gateway.opay, Gateway.moniepoint], {
-      error: "select a gateway",
-    }),
-    credentials: PosCredentialsSchema,
-    terminalConfigs: z
-      .array(CreateTerminalConfigInputSchema)
-      .min(1, { error: "add at least one terminal" }),
-  })
-  .extend({
-    terminalConfigs: z
-      .array(CreateTerminalConfigInputSchema)
-      .min(1, { error: "add at least one terminal" }),
-  });
-export type PosConfigFormData = z.input<typeof BasePosConfigInputSchema>;
+const BasePosConfigInputSchema = z.object({
+  gateway: z.enum([Gateway.opay, Gateway.moniepoint], {
+    error: "select a gateway",
+  }),
+  credentials: PosCredentialsSchema,
+  terminalConfigs: z
+    .array(CreateTerminalConfigInputSchema)
+    .min(1, { error: "add at least one terminal" }),
+});
+export type BasePosConfigInputData = z.input<typeof BasePosConfigInputSchema>;
 
 // Create
 export const CreatePosConfigInputSchema = BasePosConfigInputSchema.superRefine(
@@ -118,9 +112,10 @@ export const createPosConfigUpdateSchema = (savedGateway: Gateway) =>
       refinePosCredentials(gateway, credentials, ctx);
   });
 
-export const UpdatePosConfigInputSchema = createPosConfigUpdateSchema(
-  Gateway.moniepoint,
-).or(createPosConfigUpdateSchema(Gateway.opay));
+export const UpdatePosConfigInputSchema = z.union([
+  BasePosConfigInputSchema, // gateway + credentials + terminals
+  BasePosConfigInputSchema.pick({ terminalConfigs: true }), // terminals only
+]);
 export type UpdatePosConfigInputData = z.input<
   typeof UpdatePosConfigInputSchema
 >;
@@ -159,9 +154,9 @@ export const emptyPosConfig: DefaultValues<CreatePosConfigInputData> = {
 
 export const formPosConfig = (
   posConfig: GetPosConfigOutputData,
-): DefaultValues<PosConfigFormData> => ({
+): DefaultValues<BasePosConfigInputData> => ({
   // pos configs are only created for pos gateways
-  gateway: posConfig.gateway as PosConfigFormData["gateway"],
+  gateway: posConfig.gateway as BasePosConfigInputData["gateway"],
   credentials: {},
   terminalConfigs: posConfig.terminalConfigs.map((terminal) => ({
     id: terminal.id,
