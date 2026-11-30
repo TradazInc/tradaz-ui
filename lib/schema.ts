@@ -50,12 +50,15 @@ import {
   UpdateCouponOutputSchema,
   UpdateCouponParamSchema,
 } from "@/schema/coupon";
+import { Gateway } from "@/schema/enums";
 import {
   CreateExpenseInputSchema,
   CreateExpenseOutputSchema,
   DeleteExpenseParamSchema,
   GetAllExpenseOutputSchema,
   GetAllExpenseQuerySchema,
+  GetExpenseOutputSchema,
+  GetExpenseParamSchema,
   UpdateExpenseInputSchema,
   UpdateExpenseOutputSchema,
   UpdateExpenseParamSchema,
@@ -98,6 +101,8 @@ import {
   CreateProductInputSchema,
   CreateProductOutputSchema,
   DeleteProductParamSchema,
+  DeleteProductImageInputSchema,
+  DeleteProductImageOutputSchema,
   DeleteTeamVariationParamSchema,
   DeleteVariationParamSchema,
   GetAllApprovedProductOutputSchema,
@@ -129,6 +134,8 @@ import {
   DeleteRevenueParamSchema,
   GetAllRevenueOutputSchema,
   GetAllRevenueQuerySchema,
+  GetRevenueOutputSchema,
+  GetRevenueParamSchema,
   UpdateRevenueInputSchema,
   UpdateRevenueOutputSchema,
   UpdateRevenueParamSchema,
@@ -223,6 +230,10 @@ export const schema = createSchema(
       query: GetAllExpenseQuerySchema.optional(),
       output: GetAllExpenseOutputSchema,
     },
+    "@get/api/expense/:id": {
+      params: GetExpenseParamSchema,
+      output: GetExpenseOutputSchema,
+    },
     "@post/api/expense": {
       input: CreateExpenseInputSchema,
       output: CreateExpenseOutputSchema,
@@ -288,7 +299,9 @@ export const schema = createSchema(
     },
     "@put/api/pos-configs/:id": {
       params: UpdatePosConfigParamSchema,
-      input: UpdatePosConfigInputSchema,
+      input: UpdatePosConfigInputSchema(Gateway.moniepoint).or(
+        UpdatePosConfigInputSchema(Gateway.opay),
+      ),
       output: UpdatePosConfigOutputSchema,
     },
     "@delete/api/pos-configs/:id": {
@@ -352,11 +365,19 @@ export const schema = createSchema(
     "@delete/api/products/team-variations/:id": {
       params: DeleteTeamVariationParamSchema,
     },
+    "@post/api/products/image/delete": {
+      input: DeleteProductImageInputSchema,
+      output: DeleteProductImageOutputSchema,
+    },
 
     // Revenue
     "@get/api/revenue": {
       query: GetAllRevenueQuerySchema.optional(),
       output: GetAllRevenueOutputSchema,
+    },
+    "@get/api/revenue/:id": {
+      params: GetRevenueParamSchema,
+      output: GetRevenueOutputSchema,
     },
     "@post/api/revenue": {
       input: CreateRevenueInputSchema,
