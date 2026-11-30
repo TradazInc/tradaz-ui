@@ -1,18 +1,28 @@
 "use client";
 
 import { toaster } from "@/components/ui/toaster";
+import { PRODUCT_KEY } from "@/data/cacheKeys";
 import { MAX_FILE_SIZE, MAX_FILES } from "@/data/constants";
-import { useAddProduct } from "@/hooks/product";
+import {
+  useAddProduct,
+  useRemoveProductImages,
+  useRemoveStoreVariation,
+  useRemoveVariation,
+  useUpdateProduct,
+} from "@/hooks/product";
 import { useProductCategories } from "@/hooks/productCategory";
 import { useSizeTypes } from "@/hooks/sizeType";
 import { Gender } from "@/schema/enums";
 import {
+  CreateProductInputData,
   CreateProductInputSchema,
   emptyProduct,
   formProduct,
   GetProductOutputData,
 } from "@/schema/product";
+import { cache } from "@/utilities/cacheKey";
 import { computePath } from "@/utilities/computePath";
+import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import { parseCursorData } from "@/utilities/parsePageData";
 import {
@@ -32,6 +42,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useId, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { useSWRConfig } from "swr";
 import FormInputGrid from "./FormInputGrid";
 import HeaderText from "./HeaderText";
 import {
@@ -49,7 +60,17 @@ interface Props {
 
 const ProductForm = ({ product }: Props) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { trigger, isMutating } = useAddProduct(businessId);
+  const { mutate } = useSWRConfig();
+  const add = useAddProduct(businessId);
+  const update = useUpdateProduct(businessId);
+  const removeVariation = useRemoveVariation(businessId);
+  const removeStoreVariation = useRemoveStoreVariation(businessId);
+  const removeImages = useRemoveProductImages(businessId);
+  const isDeleting =
+    removeVariation.isMutating ||
+    removeStoreVariation.isMutating ||
+    removeImages.isMutating;
+  const isMutating = add.isMutating || update.isMutating || isDeleting;
   const categories = useProductCategories(businessId);
   const sizeTypes = useSizeTypes(businessId);
   const { push } = useRouter();
@@ -104,7 +125,7 @@ const ProductForm = ({ product }: Props) => {
     getValues,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
-  } = useForm({
+  } = useForm<CreateProductInputData>({
     resolver: standardSchemaResolver(CreateProductInputSchema),
     defaultValues: product ? formProduct(product) : emptyProduct,
     mode: "onBlur",
@@ -116,19 +137,80 @@ const ProductForm = ({ product }: Props) => {
       setValue(`variations.${index}.sizeId`, "", { shouldValidate: true }),
     );
 
+  // Saved rows are deleted right away, then the product detail is refreshed.
+  // Saved ids live in the form values, fields[i].id is react-hook-form's key
+  const refreshProduct = () =>
+    product && mutate(cache.scopedKey(PRODUCT_KEY, product.id));
+
+  // deleting a variation deletes its store variations too
+  const deleteVariation = async (index: number) => {
+    await deleteRow(
+      getValues(`variations.${index}.id`),
+      (id) => removeVariation.trigger(id),
+      "variation",
+    );
+    await refreshProduct();
+  };
+
+  const deleteStoreVariation = async (
+    variationIndex: number,
+    index: number,
+  ) => {
+    const variationId = getValues(`variations.${variationIndex}.id`);
+    const teamVariation = getValues(
+      `variations.${variationIndex}.teamVariations.${index}`,
+    );
+    // delete within the saved store, the branch select may have been changed
+    const teamId =
+      product?.variations
+        .find((v) => v.id === variationId)
+        ?.teamVariations.find((tv) => tv.id === teamVariation.id)?.team.id ??
+      teamVariation.teamId;
+
+    await deleteRow(
+      teamVariation.id,
+      (id) => removeStoreVariation.trigger({ id, teamId }),
+      "branch quantity",
+    );
+    await refreshProduct();
+  };
+
+  const removeImage = async (index: number) => {
+    const images = getValues("images");
+    try {
+      await deleteRow(
+        images[index]?.id,
+        (id) => removeImages.trigger([id]),
+        "image",
+      );
+      setValue(
+        "images",
+        images.filter((_, i) => i !== index),
+        { shouldDirty: true, shouldValidate: true },
+      );
+      await refreshProduct();
+    } catch {} // Error displayed by toaster
+  };
+
+  const save = (data: CreateProductInputData) =>
+    product ? update.trigger({ id: product.id, data }) : add.trigger(data);
+
   const onSubmit = handleSubmit(async (productData) => {
-    const promise = toaster.promise(trigger(productData), {
-      loading: { title: "Creating product...", description: "Please wait" },
-      success: (product) => ({
-        title: "Creation successful",
-        description: `${product.name} product has been created`,
+    const promise = toaster.promise(save(productData), {
+      loading: {
+        title: product ? "Updating product..." : "Creating product...",
+        description: "Please wait",
+      },
+      success: (result) => ({
+        title: product ? "Update successful" : "Creation successful",
+        description: `${result.name} product has been ${product ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
     if (!promise) return;
     try {
-      const product = await promise.unwrap();
-      push(`${computePath(businessId)}/products/${product.id}`);
+      const result = await promise.unwrap();
+      push(`${computePath(businessId)}/products/${result.id}`);
     } catch {} // Error displayed by toaster
   });
 
@@ -164,6 +246,11 @@ const ProductForm = ({ product }: Props) => {
                   field.onChange([...getValues("images"), { url }]);
                   field.onBlur();
                 }}
+                onRemove={removeImage}
+                // a saved product keeps at least one image
+                removeDisabled={
+                  isDeleting || (!!product && field.value.length === 1)
+                }
               />
               <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
             </Field.Root>
@@ -426,6 +513,10 @@ const ProductForm = ({ product }: Props) => {
           getValues={getValues}
           isLoading={sizeTypes.isLoading}
           sizeTypes={parsedSizeTypes.flatData}
+          isDeleting={isDeleting}
+          keepLastRow={!!product}
+          onDeleteVariation={deleteVariation}
+          onDeleteTeamVariation={deleteStoreVariation}
         />
       </Fieldset.Content>
 

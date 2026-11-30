@@ -1,6 +1,6 @@
 "use client";
 
-import { CreateProductInputData, emptyVariation } from "@/schema/product";
+import { emptyVariation, ProductFormData } from "@/schema/product";
 import { GetAllSizeTypeOutputData } from "@/schema/sizeType";
 import {
   Box,
@@ -34,11 +34,15 @@ import FormInputGrid from "./FormInputGrid";
 import TeamVariationField from "./TeamVariationField";
 
 interface Props {
-  control: Control<CreateProductInputData>;
-  errors: FieldErrors<CreateProductInputData>;
-  getValues: UseFormGetValues<CreateProductInputData>;
+  control: Control<ProductFormData>;
+  errors: FieldErrors<ProductFormData>;
+  getValues: UseFormGetValues<ProductFormData>;
   sizeTypes: GetAllSizeTypeOutputData["data"];
   isLoading: boolean;
+  onDeleteVariation?: (index: number) => Promise<void>;
+  onDeleteTeamVariation?: (variationIndex: number, index: number) => Promise<void>;
+  isDeleting?: boolean;
+  keepLastRow?: boolean;
 }
 
 const VariationField = ({
@@ -47,15 +51,36 @@ const VariationField = ({
   getValues,
   sizeTypes,
   isLoading,
+  onDeleteVariation,
+  onDeleteTeamVariation,
+  isDeleting,
+  keepLastRow,
 }: Props) => {
   const { fields, append, insert, remove } = useFieldArray({
     control,
     name: "variations",
   });
 
-  // Insert a deep copy of the variation's current values directly below it
-  const duplicate = (index: number) =>
-    insert(index + 1, structuredClone(getValues(`variations.${index}`)));
+  // Insert a deep copy of the variation's current values directly below it.
+  // Ids are dropped so the copy is created, not saved over the original
+  const duplicate = (index: number) => {
+    const variation = structuredClone(getValues(`variations.${index}`));
+    insert(index + 1, {
+      ...variation,
+      id: undefined,
+      teamVariations: variation.teamVariations.map((tv) => ({
+        ...tv,
+        id: undefined,
+      })),
+    });
+  };
+
+  const removeVariation = async (index: number) => {
+    try {
+      await onDeleteVariation?.(index);
+      remove(index);
+    } catch {} // Error displayed by toaster
+  };
 
   // Recompute size collection when size type changes
   const selectedSizeTypeId = useWatch({ control, name: "sizeTypeId" });
@@ -93,7 +118,8 @@ const VariationField = ({
               </IconButton>
               <IconButton
                 aria-label="Remove variation"
-                onClick={() => remove(index)}
+                disabled={isDeleting || (keepLastRow && fields.length === 1)}
+                onClick={() => removeVariation(index)}
               >
                 <LuTrash2 />
               </IconButton>
@@ -252,6 +278,11 @@ const VariationField = ({
             control={control}
             errors={errors}
             variationIndex={index}
+            isDeleting={isDeleting}
+            keepLastRow={keepLastRow}
+            onDelete={(tvIndex) =>
+              onDeleteTeamVariation?.(index, tvIndex) ?? Promise.resolve()
+            }
           />
         </Fieldset.Content>
       ))}

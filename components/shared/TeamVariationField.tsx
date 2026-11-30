@@ -1,6 +1,6 @@
 "use client";
 
-import { emptyTeamVariation, CreateProductInputData } from "@/schema/product";
+import { emptyTeamVariation, ProductFormData } from "@/schema/product";
 import { useStores } from "@/hooks/store";
 import {
   Button,
@@ -24,12 +24,22 @@ import {
 import { LuPlus, LuTrash2 } from "react-icons/lu";
 
 interface Props {
-  control: Control<CreateProductInputData>;
-  errors: FieldErrors<CreateProductInputData>;
+  control: Control<ProductFormData>;
+  errors: FieldErrors<ProductFormData>;
   variationIndex: number;
+  onDelete?: (index: number) => Promise<void>;
+  isDeleting?: boolean;
+  keepLastRow?: boolean;
 }
 
-const TeamVariationField = ({ control, errors, variationIndex }: Props) => {
+const TeamVariationField = ({
+  control,
+  errors,
+  variationIndex,
+  onDelete,
+  isDeleting,
+  keepLastRow,
+}: Props) => {
   // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
   const { data, isLoading, error, mutate } = useStores(businessId);
@@ -171,7 +181,14 @@ const TeamVariationField = ({ control, errors, variationIndex }: Props) => {
             size="sm"
             variant="outline"
             alignSelf={"center"}
-            onClick={() => remove(index)}
+            aria-label="Remove branch"
+            disabled={isDeleting || (keepLastRow && fields.length === 1)}
+            onClick={async () => {
+              try {
+                await onDelete?.(index);
+                remove(index);
+              } catch {} // Error displayed by toaster
+            }}
           >
             <LuTrash2 />
           </IconButton>

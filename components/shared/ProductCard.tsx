@@ -11,9 +11,10 @@ import StatusIndicator from "./StatusIndicator";
 interface Props {
   product: GetAllProductOutputItemData;
   href: string;
+  editHref?: string;
 }
 
-const ProductCard = ({ href, product }: Props) => {
+const ProductCard = ({ href, editHref, product }: Props) => {
   return (
     <Card.Root maxW={"sm"} overflow={"hidden"} border={"none"} h={"full"}>
       <Image asChild w={"full"} aspectRatio={4 / 3} objectFit={"cover"}>
@@ -65,6 +66,11 @@ const ProductCard = ({ href, product }: Props) => {
         <CardViewButton asChild>
           <NextLink href={href}>View</NextLink>
         </CardViewButton>
+        {editHref && (
+          <CardViewButton asChild>
+            <NextLink href={editHref}>Edit</NextLink>
+          </CardViewButton>
+        )}
         <CardDeleteButton onClick={() => {}}>Delete</CardDeleteButton>
       </Card.Footer>
     </Card.Root>

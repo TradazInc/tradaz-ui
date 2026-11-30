@@ -3,6 +3,7 @@ import { apiClient, apiConfig } from "@/lib/apiClient";
 import { scopeHeaders } from "@/utilities/scopeHeaders";
 import {
   CreateProductInputData,
+  DeleteProductImageInputData,
   GetAllApprovedProductOutputData,
   GetAllApprovedProductQuerySchema,
   GetAllProductOutputData,
@@ -165,16 +166,27 @@ export const useRemoveVariation = (organizationId: string | undefined) => {
   );
 };
 
-export const useRemoveStoreVariation = (
-  organizationId: string | undefined,
-  teamId: string | undefined,
-) => {
+// The api deletes a store variation within the active store, so each call
+// is scoped to the store that holds it (a product spans several stores)
+export const useRemoveStoreVariation = (organizationId: string | undefined) => {
   return useSWRMutation(
     unstable_serialize(cache.cursorKey(PRODUCT_KEY, { organizationId })),
-    (key, { arg }: { arg: string }) =>
+    (key, { arg }: { arg: { id: string; teamId: string } }) =>
       apiClient("@delete/api/products/team-variations/:id", {
-        params: { id: arg },
-        headers: scopeHeaders(organizationId, teamId),
+        params: { id: arg.id },
+        headers: scopeHeaders(organizationId, arg.teamId),
+        ...apiConfig,
+      }),
+  );
+};
+
+export const useRemoveProductImages = (organizationId: string | undefined) => {
+  return useSWRMutation(
+    unstable_serialize(cache.cursorKey(PRODUCT_KEY, { organizationId })),
+    (key, { arg }: { arg: DeleteProductImageInputData }) =>
+      apiClient("@post/api/products/image/delete", {
+        body: arg,
+        headers: scopeHeaders(organizationId),
         ...apiConfig,
       }),
   );

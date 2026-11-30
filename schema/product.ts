@@ -171,7 +171,27 @@ export type GetAllProductOutputItemData =
 export type GetAllProductOutputVariationData =
   GetAllProductOutputData["data"][number]["variations"][number];
 
+// Each branch can only hold one quantity per variation
+const refineUniqueTeams = (
+  teamVariations: { teamId: string }[],
+  ctx: z.RefinementCtx,
+) => {
+  const seen = new Set<string>();
+
+  teamVariations.forEach(({ teamId }, index) => {
+    if (seen.has(teamId))
+      ctx.addIssue({
+        code: "custom",
+        path: [index, "teamId"],
+        message: "branch is already selected",
+      });
+
+    seen.add(teamId);
+  });
+};
+
 // Create
+// nested rows keep their id so the api updates them instead of creating new ones
 export const CreateProductOutputSchema = ProductOutputBaseSchema.extend({
   variations: z.array(
     VariationOutputSchema.extend({
@@ -181,16 +201,20 @@ export const CreateProductOutputSchema = ProductOutputBaseSchema.extend({
 });
 
 const CreateTeamVariationInputSchema = z.object({
+  id: z.cuid2().optional(),
   teamId: z.cuid2({ error: "select a team" }),
   quantity: z
     .int({ error: "quantity is required" })
     .nonnegative({ error: "quantity cannot be negative" }),
 });
+
 export type CreateTeamVariationInputData = z.infer<
   typeof CreateTeamVariationInputSchema
 >;
 
 const CreateVariationInputSchema = z.object({
+  id: z.cuid2().optional(),
+
   color: z
     .string({ error: "color is required" })
     .regex(/^#[0-9a-fA-F]{6}$/, { error: "select a valid color" }),
@@ -204,20 +228,7 @@ const CreateVariationInputSchema = z.object({
   teamVariations: z
     .array(CreateTeamVariationInputSchema)
     .min(1, { error: "add at least one team" })
-    .superRefine((tv, ctx) => {
-      const seen = new Set<string>();
-
-      tv.forEach(({ teamId }, index) => {
-        if (seen.has(teamId))
-          ctx.addIssue({
-            code: "custom",
-            path: [index, "teamId"],
-            message: "branch is already selected",
-          });
-
-        seen.add(teamId);
-      });
-    }),
+    .superRefine(refineUniqueTeams),
 });
 export type CreateVariationInputData = z.infer<
   typeof CreateVariationInputSchema
@@ -249,8 +260,14 @@ export const CreateProductInputSchema = z.object({
     .array(CreateVariationInputSchema)
     .min(1, { error: "add at least one variation" }),
 
+  // the id is only used to delete removed images, the api matches images by url
   images: z
-    .array(z.object({ url: z.url({ error: "enter a valid image url" }) }))
+    .array(
+      z.object({
+        id: z.cuid2().optional(),
+        url: z.url({ error: "enter a valid image url" }),
+      }),
+    )
     .min(1, { error: "add at least one image" })
     .max(MAX_FILES, { error: `at most ${MAX_FILES} images` }),
 });
@@ -319,21 +336,36 @@ export const emptyTeamVariation: CreateTeamVariationInputData = {
   quantity: 0,
 };
 
+// Delete Images (body of ids)
+export const DeleteProductImageInputSchema = z.array(z.cuid2()).nonempty();
+export type DeleteProductImageInputData = z.infer<
+  typeof DeleteProductImageInputSchema
+>;
+
+export const DeleteProductImageOutputSchema = z.object({
+  count: z.number(),
+});
+
 export function formProduct(
   product: GetProductOutputData,
 ): CreateProductInputData {
   return {
-    ...product,
+    name: product.name,
     brand: product.brand ?? undefined,
-    images: product.images.map(({ url }) => ({ url })),
+    gender: product.gender,
+    description: product.description,
+    discountPercentage: product.discountPercentage,
+    images: product.images.map(({ id, url }) => ({ id, url })),
     categoryId: product.category.id,
     sizeTypeId: product.sizeType?.id ?? "",
     variations: product.variations.map((v) => ({
+      id: v.id,
       color: v.color,
       price: v.price,
       // size is cleared when its Size row is deleted
       sizeId: v.size?.id ?? "",
       teamVariations: v.teamVariations.map((tv) => ({
+        id: tv.id,
         teamId: tv.team.id,
         quantity: tv.quantity,
       })),

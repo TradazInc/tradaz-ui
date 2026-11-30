@@ -50,6 +50,7 @@ const ProductGrid = ({ businessId, initialProducts }: Props) => {
               key={product.id}
               product={product}
               href={`${computePath(businessId)}/products/${product.id}`}
+              editHref={`${computePath(businessId)}/products/${product.id}/edit`}
             />
           )}
         </For>
