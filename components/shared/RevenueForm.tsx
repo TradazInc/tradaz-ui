@@ -2,9 +2,15 @@
 
 import { toaster } from "@/components/ui/toaster";
 import { MAX_FILE_SIZE } from "@/data/constants";
-import { useAddRevenue } from "@/hooks/revenue";
+import { useAddRevenue, useUpdateRevenue } from "@/hooks/revenue";
 import { useStores } from "@/hooks/store";
-import { CreateRevenueInputSchema, emptyRevenue } from "@/schema/revenue";
+import {
+  CreateRevenueInputData,
+  CreateRevenueInputSchema,
+  emptyRevenue,
+  formRevenue,
+  RevenueOutputData,
+} from "@/schema/revenue";
 import { computePath } from "@/utilities/computePath";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
@@ -28,9 +34,15 @@ import FormInputGrid from "./FormInputGrid";
 import HeaderText from "./HeaderText";
 import { UploadDialog } from "./UploadDialog";
 
-const RevenueForm = () => {
+interface Props {
+  revenue?: RevenueOutputData;
+}
+
+const RevenueForm = ({ revenue }: Props) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { trigger, isMutating } = useAddRevenue(businessId);
+  const add = useAddRevenue(businessId);
+  const update = useUpdateRevenue(businessId);
+  const isMutating = add.isMutating || update.isMutating;
   const { data, isLoading, error, mutate } = useStores(businessId);
   const { push } = useRouter();
 
@@ -52,26 +64,29 @@ const RevenueForm = () => {
     formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: standardSchemaResolver(CreateRevenueInputSchema),
-    defaultValues: emptyRevenue,
+    defaultValues: revenue ? formRevenue(revenue) : emptyRevenue,
     mode: "onBlur",
   });
 
+  const save = (data: CreateRevenueInputData) =>
+    revenue ? update.trigger({ id: revenue.id, data }) : add.trigger(data);
+
   const onSubmit = handleSubmit(async (revenueData) => {
-    const promise = toaster.promise(trigger(revenueData), {
+    const promise = toaster.promise(save(revenueData), {
       loading: {
-        title: "Creating revenue...",
+        title: revenue ? "Updating revenue..." : "Creating revenue...",
         description: "Please wait",
       },
-      success: (revenue) => ({
-        title: "Creation successful",
-        description: `${revenue.name} revenue has been created`,
+      success: (result) => ({
+        title: revenue ? "Update successful" : "Creation successful",
+        description: `${result.name} revenue has been ${revenue ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
     if (!promise) return;
     try {
       await promise.unwrap();
-      reset(emptyRevenue);
+      if (!revenue) reset(emptyRevenue);
       push(`${computePath(businessId)}/revenue`);
     } catch {} // Error displayed by toaster
   });
@@ -269,7 +284,7 @@ const RevenueForm = () => {
         disabled={!isValid || isSubmitting || isMutating}
         loading={isSubmitting || isMutating}
       >
-        Submit
+        {revenue ? "Update" : "Submit"}
       </Button>
     </Fieldset.Root>
   );

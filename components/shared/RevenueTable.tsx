@@ -5,6 +5,7 @@ import { toaster } from "@/components/ui/toaster";
 import { useRemoveRevenue, useRevenues } from "@/hooks/revenue";
 import { useStores } from "@/hooks/store";
 import { GetAllRevenueOutputData } from "@/schema/revenue";
+import { computePath } from "@/utilities/computePath";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import { parseCursorData } from "@/utilities/parsePageData";
 import {
@@ -107,7 +108,10 @@ const RevenueTable = ({ initialRevenues, businessId }: Props) => {
                   </Table.Cell>
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton />
+                      <EditIconButton
+                        aria-label="Edit revenue"
+                        href={`${computePath(businessId)}/revenue/${revenue.id}/edit`}
+                      />
                       <DeleteIconButton
                         onClick={() => handleDelete(revenue.id)}
                         disabled={isMutating}

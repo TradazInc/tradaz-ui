@@ -9,3 +9,11 @@ export async function getRevenues(organizationId?: string) {
     ...apiConfig,
   });
 }
+
+export async function getRevenue(id: string, organizationId?: string) {
+  return apiClient("@get/api/revenue/:id", {
+    params: { id },
+    headers: scopeHeaders(organizationId),
+    ...apiConfig,
+  });
+}

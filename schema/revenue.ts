@@ -14,6 +14,15 @@ export const RevenueOutputBaseSchema = z.object({
   organizationId: z.cuid2(),
   teamId: z.cuid2().nullable(),
 });
+export type RevenueOutputData = z.infer<typeof RevenueOutputBaseSchema>;
+
+// Get
+export const GetRevenueParamSchema = z.object({
+  id: z.cuid2(),
+});
+
+export const GetRevenueOutputSchema = RevenueOutputBaseSchema.nullable();
+export type GetRevenueOutputData = z.infer<typeof GetRevenueOutputSchema>;
 
 // Get All
 export const GetAllRevenueQuerySchema = z.object({
@@ -72,3 +81,13 @@ export const emptyRevenue: CreateRevenueInputData = {
   amount: 0,
   recieptUrl: "",
 };
+
+export const formRevenue = (
+  revenue: RevenueOutputData,
+): CreateRevenueInputData => ({
+  name: revenue.name,
+  description: revenue.description,
+  amount: revenue.amount,
+  recieptUrl: revenue.recieptUrl,
+  teamId: revenue.teamId ?? undefined,
+});
