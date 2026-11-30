@@ -61,3 +61,11 @@ export const emptySubaccount: CreateSubaccountInputData = {
   bankCode: "",
   accountNumber: "",
 };
+
+// The api only returns the gateway, so the bank details are entered again
+export const formSubaccount = (
+  subaccount: GetSubaccountOutputData,
+): CreateSubaccountInputData => ({
+  ...emptySubaccount,
+  gateway: subaccount.gateway,
+});

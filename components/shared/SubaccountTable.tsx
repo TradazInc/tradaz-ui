@@ -16,7 +16,7 @@ import {
 import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
+import { EditSubaccountButton } from "./SubaccountForm";
 
 interface Props {
   initialSubaccounts: Promise<GetAllSubaccountOutputData[]>;
@@ -76,7 +76,7 @@ const SubaccountTable = ({ initialSubaccounts, businessId }: Props) => {
 
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton />
+                      <EditSubaccountButton subaccount={subaccount} />
                       <DeleteIconButton />
                     </ButtonGroup>
                   </Table.Cell>
