@@ -20,7 +20,7 @@ export const InvitationCard = ({ invitationId }: { invitationId: string }) => {
   if (!session) return null;
 
   return (
-    <Card.Root width="320px">
+    <Card.Root maxW="xl">
       <Card.Body>
         <HStack mb="6" gap="3">
           <Avatar.Root>
