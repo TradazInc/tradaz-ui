@@ -1,7 +1,6 @@
 "use client";
 
 import { toaster } from "@/components/ui/toaster";
-import { PRODUCT_KEY } from "@/data/cacheKeys";
 import { MAX_FILE_SIZE, MAX_FILES } from "@/data/constants";
 import {
   useAddProduct,
@@ -20,7 +19,6 @@ import {
   formProduct,
   GetProductOutputData,
 } from "@/schema/product";
-import { cache } from "@/utilities/cacheKey";
 import { computePath } from "@/utilities/computePath";
 import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
