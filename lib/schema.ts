@@ -301,9 +301,7 @@ export const schema = createSchema(
     },
     "@put/api/pos-configs/:id": {
       params: UpdatePosConfigParamSchema,
-      input: UpdatePosConfigInputSchema(Gateway.moniepoint).or(
-        UpdatePosConfigInputSchema(Gateway.opay),
-      ),
+      input: UpdatePosConfigInputSchema,
       output: UpdatePosConfigOutputSchema,
     },
     "@delete/api/pos-configs/:id": {

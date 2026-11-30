@@ -112,11 +112,15 @@ export const CreatePosConfigOutputSchema = GetPosConfigOutputSchema;
 export const hasPosCredentials = (credentials?: PosCredentialsData) =>
   Object.values(credentials ?? {}).some(Boolean);
 
-export const UpdatePosConfigInputSchema = (savedGateway: Gateway) =>
+export const createPosConfigUpdateSchema = (savedGateway: Gateway) =>
   BasePosConfigInputSchema.superRefine(({ gateway, credentials }, ctx) => {
     if (hasPosCredentials(credentials) || gateway !== savedGateway)
       refinePosCredentials(gateway, credentials, ctx);
   });
+
+export const UpdatePosConfigInputSchema = createPosConfigUpdateSchema(
+  Gateway.moniepoint,
+).or(createPosConfigUpdateSchema(Gateway.opay));
 export type UpdatePosConfigInputData = z.input<
   typeof UpdatePosConfigInputSchema
 >;
