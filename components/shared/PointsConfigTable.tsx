@@ -14,11 +14,10 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useMemo } from "react";
-
 import EmptyPage from "@/components/shared/EmptyPage";
 import InfiniteScroll from "react-infinite-scroll-component";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
+import { EditPointsConfigButton } from "./PointsConfigForm";
 
 interface Props {
   initialPointsConfigs: Promise<GetAllPointsConfigOutputData[]>;
@@ -93,7 +92,7 @@ const PointsConfigTable = ({ initialPointsConfigs, businessId }: Props) => {
                   <Table.Cell>{pointsConfig.rewardPercentage}</Table.Cell>
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton />
+                      <EditPointsConfigButton pointsConfig={pointsConfig} />
                       <DeleteIconButton />
                     </ButtonGroup>
                   </Table.Cell>

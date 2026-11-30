@@ -22,7 +22,7 @@ import { useMemo } from "react";
 import { HiCog } from "react-icons/hi";
 import InfiniteScroll from "react-infinite-scroll-component";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
+import { EditPosConfigButton } from "./PosConfigForm";
 
 interface Props {
   initialPosConfigs: Promise<GetAllPosConfigOutputData[]>;
@@ -131,7 +131,7 @@ const PosConfigTable = ({ initialPosConfigs, businessId, storeId }: Props) => {
                   </Table.Cell>
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton />
+                      <EditPosConfigButton posConfig={posConfig} />
                       <DeleteIconButton
                         onClick={() => handleDelete(posConfig.id)}
                         disabled={isMutating}

@@ -40,20 +40,6 @@ export type GetAllPosConfigOutputData = z.infer<
   typeof GetAllPosConfigOutputSchema
 >;
 
-// Create
-export const CreateTerminalConfigInputSchema = z.object({
-  name: z
-    .string({ error: "name is required" })
-    .min(2, { error: "name must be at least 2 letters long" }),
-
-  serialNumber: z
-    .string({ error: "serial number is required" })
-    .min(1, { error: "serial number is required" }),
-});
-export type CreateTerminalConfigInputData = z.input<
-  typeof CreateTerminalConfigInputSchema
->;
-
 // Checks credentials against the selected gateway's schema
 const refinePosCredentials = (
   gateway: Gateway,
@@ -77,16 +63,40 @@ const refinePosCredentials = (
     });
 };
 
-const BasePosConfigInputSchema = z.object({
-  gateway: z.enum([Gateway.opay, Gateway.moniepoint], {
-    error: "select a gateway",
-  }),
-  credentials: PosCredentialsSchema,
-  terminalConfigs: z
-    .array(CreateTerminalConfigInputSchema)
-    .min(1, { error: "add at least one terminal" }),
-});
+// terminals keep their id so the api updates them instead of creating new ones
+export const CreateTerminalConfigInputSchema = z.object({
+  id: z.cuid2().optional(),
 
+  name: z
+    .string({ error: "name is required" })
+    .min(2, { error: "name must be at least 2 letters long" }),
+
+  serialNumber: z
+    .string({ error: "serial number is required" })
+    .min(1, { error: "serial number is required" }),
+});
+export type CreateTerminalConfigInputData = z.input<
+  typeof CreateTerminalConfigInputSchema
+>;
+
+const BasePosConfigInputSchema = z
+  .object({
+    gateway: z.enum([Gateway.opay, Gateway.moniepoint], {
+      error: "select a gateway",
+    }),
+    credentials: PosCredentialsSchema,
+    terminalConfigs: z
+      .array(CreateTerminalConfigInputSchema)
+      .min(1, { error: "add at least one terminal" }),
+  })
+  .extend({
+    terminalConfigs: z
+      .array(CreateTerminalConfigInputSchema)
+      .min(1, { error: "add at least one terminal" }),
+  });
+export type PosConfigFormData = z.input<typeof BasePosConfigInputSchema>;
+
+// Create
 export const CreatePosConfigInputSchema = BasePosConfigInputSchema.superRefine(
   (posConfig, ctx) =>
     refinePosCredentials(posConfig.gateway, posConfig.credentials, ctx),
@@ -97,31 +107,23 @@ export type CreatePosConfigInputData = z.input<
 export const CreatePosConfigOutputSchema = GetPosConfigOutputSchema;
 
 // Update
-export const UpdatePosConfigParamSchema = z.object({
-  id: z.cuid2(),
-});
+// The api only returns masked credentials, so they start blank when editing:
+// blank keeps the saved ones, and a new gateway needs new credentials
+export const hasPosCredentials = (credentials?: PosCredentialsData) =>
+  Object.values(credentials ?? {}).some(Boolean);
 
-export const UpdatePosConfigInputSchema = BasePosConfigInputSchema.extend({
-  terminalConfigs: z
-    .array(CreateTerminalConfigInputSchema.extend({ id: z.cuid2().optional() }))
-    .min(1, { error: "add at least one terminal" }),
-})
-  .partial()
-  .superRefine(({ gateway, credentials }, ctx) => {
-    if (gateway && credentials)
-      return refinePosCredentials(gateway, credentials, ctx);
-
-    // otherwise only terminals are being updated
-    if (gateway || credentials)
-      ctx.addIssue({
-        code: "custom",
-        path: [gateway ? "credentials" : "gateway"],
-        message: "gateway and credentials must be updated together",
-      });
+export const UpdatePosConfigInputSchema = (savedGateway: Gateway) =>
+  BasePosConfigInputSchema.superRefine(({ gateway, credentials }, ctx) => {
+    if (hasPosCredentials(credentials) || gateway !== savedGateway)
+      refinePosCredentials(gateway, credentials, ctx);
   });
 export type UpdatePosConfigInputData = z.input<
   typeof UpdatePosConfigInputSchema
 >;
+
+export const UpdatePosConfigParamSchema = z.object({
+  id: z.cuid2(),
+});
 
 export const UpdatePosConfigOutputSchema = GetPosConfigOutputSchema;
 
@@ -150,3 +152,16 @@ export const emptyPosConfig: DefaultValues<CreatePosConfigInputData> = {
   credentials: {}, // blank credentials stay undefined, so they aren't sent
   terminalConfigs: [emptyTerminalConfig],
 };
+
+export const formPosConfig = (
+  posConfig: GetPosConfigOutputData,
+): DefaultValues<PosConfigFormData> => ({
+  // pos configs are only created for pos gateways
+  gateway: posConfig.gateway as PosConfigFormData["gateway"],
+  credentials: {},
+  terminalConfigs: posConfig.terminalConfigs.map((terminal) => ({
+    id: terminal.id,
+    name: terminal.name ?? "",
+    serialNumber: terminal.serialNumber,
+  })),
+});

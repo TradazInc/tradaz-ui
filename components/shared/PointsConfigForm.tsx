@@ -2,10 +2,16 @@
 
 import { toaster } from "@/components/ui/toaster";
 import {
+  CreatePointsConfigInputData,
   CreatePointsConfigInputSchema,
   emptyPointsConfig,
+  formPointsConfig,
+  GetPointsConfigOutputData,
 } from "@/schema/pointsConfig";
-import { useAddPointsConfig } from "@/hooks/pointsConfig";
+import {
+  useAddPointsConfig,
+  useUpdatePointsConfig,
+} from "@/hooks/pointsConfig";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Button,
@@ -22,11 +28,18 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
+import EditIconButton from "./EditIconButton";
 import FormButton from "./FormButton";
 
-export const pointsConfigDialog = createOverlay((props) => {
+interface Props {
+  pointsConfig?: GetPointsConfigOutputData;
+}
+
+export const pointsConfigDialog = createOverlay<Props>(({ pointsConfig, ...props }) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { trigger, isMutating } = useAddPointsConfig(businessId);
+  const add = useAddPointsConfig(businessId);
+  const update = useUpdatePointsConfig(businessId);
+  const isMutating = add.isMutating || update.isMutating;
 
   const {
     control,
@@ -35,19 +48,28 @@ export const pointsConfigDialog = createOverlay((props) => {
     formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: standardSchemaResolver(CreatePointsConfigInputSchema),
-    defaultValues: emptyPointsConfig,
+    defaultValues: pointsConfig
+      ? formPointsConfig(pointsConfig)
+      : emptyPointsConfig,
     mode: "onBlur",
   });
 
+  const save = (data: CreatePointsConfigInputData) =>
+    pointsConfig
+      ? update.trigger({ id: pointsConfig.id, data })
+      : add.trigger(data);
+
   const onSubmit = handleSubmit(async (pointsConfigData) => {
-    const promise = toaster.promise(trigger(pointsConfigData), {
+    const promise = toaster.promise(save(pointsConfigData), {
       loading: {
-        title: "Creating points config...",
+        title: pointsConfig
+          ? "Updating points config..."
+          : "Creating points config...",
         description: "Please wait",
       },
-      success: (pointsConfig) => ({
-        title: "Creation successful",
-        description: `${pointsConfig.name} points config has been created`,
+      success: (result) => ({
+        title: pointsConfig ? "Update successful" : "Creation successful",
+        description: `${result.name} points config has been ${pointsConfig ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
@@ -197,7 +219,7 @@ export const pointsConfigDialog = createOverlay((props) => {
                   disabled={!isValid || isSubmitting || isMutating}
                   loading={isSubmitting || isMutating}
                 >
-                  Submit
+                  {pointsConfig ? "Update" : "Submit"}
                 </Button>
               </Fieldset.Root>
             </Dialog.Body>
@@ -220,5 +242,16 @@ export const PointsConfigForm = () => {
     </FormButton>
   );
 };
+
+export const EditPointsConfigButton = ({ pointsConfig }: Required<Props>) => (
+  <EditIconButton
+    aria-label="Edit points config"
+    onClick={() =>
+      pointsConfigDialog.open(`points-config-form-${pointsConfig.id}`, {
+        pointsConfig,
+      })
+    }
+  />
+);
 
 export const PointsConfigFormViewport = pointsConfigDialog.Viewport;

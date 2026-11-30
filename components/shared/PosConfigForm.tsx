@@ -2,18 +2,27 @@
 
 import { PasswordInput } from "@/components/ui/password-input";
 import { toaster } from "@/components/ui/toaster";
-import { useAddPosConfig } from "@/hooks/posConfig";
+import {
+  useAddPosConfig,
+  useRemoveTerminalConfig,
+  useUpdatePosConfig,
+} from "@/hooks/posConfig";
 import { Gateway } from "@/schema/enums";
 import {
   PosCredentialsData,
   PosCredentialsSchemaMap,
 } from "@/schema/posCredentials";
 import {
-  CreatePosConfigInputData,
   CreatePosConfigInputSchema,
+  UpdatePosConfigInputSchema,
   emptyPosConfig,
   emptyTerminalConfig,
+  formPosConfig,
+  GetPosConfigOutputData,
+  hasPosCredentials,
+  PosConfigFormData,
 } from "@/schema/posConfig";
+import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Button,
@@ -33,15 +42,33 @@ import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
+import EditIconButton from "./EditIconButton";
 import FormButton from "./FormButton";
 import FormInputGrid from "./FormInputGrid";
 
-export const posConfigDialog = createOverlay((props) => {
+interface Props {
+  posConfig?: GetPosConfigOutputData;
+}
+
+export const posConfigDialog = createOverlay<Props>(({ posConfig, ...props }) => {
   const { businessId, storeId } = useParams<{
     businessId?: string;
     storeId?: string;
   }>();
-  const { trigger, isMutating } = useAddPosConfig(businessId, storeId);
+  const add = useAddPosConfig(businessId, storeId);
+  const update = useUpdatePosConfig(businessId, storeId);
+  const removeTerminal = useRemoveTerminalConfig(businessId, storeId);
+  const isMutating =
+    add.isMutating || update.isMutating || removeTerminal.isMutating;
+
+  // editing starts with blank credentials, which keep the saved ones
+  const schema = useMemo(
+    () =>
+      posConfig
+        ? UpdatePosConfigInputSchema(posConfig.gateway)
+        : CreatePosConfigInputSchema,
+    [posConfig],
+  );
 
   const gatewayCollection = useMemo(
     () =>
@@ -57,12 +84,13 @@ export const posConfigDialog = createOverlay((props) => {
   const {
     control,
     register,
+    getValues,
     clearErrors,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
-  } = useForm<CreatePosConfigInputData>({
-    resolver: standardSchemaResolver(CreatePosConfigInputSchema),
-    defaultValues: emptyPosConfig,
+  } = useForm<PosConfigFormData>({
+    resolver: standardSchemaResolver(schema),
+    defaultValues: posConfig ? formPosConfig(posConfig) : emptyPosConfig,
     mode: "onBlur",
   });
 
@@ -71,6 +99,11 @@ export const posConfigDialog = createOverlay((props) => {
   // Only the selected gateway's credential fields are shown
   const hasField = (name: keyof PosCredentialsData) =>
     !!gateway && !!PosCredentialsSchemaMap[gateway]?.shape[name];
+
+  // When editing, show the saved (masked) credential of the saved gateway
+  const placeholder = (name: keyof PosCredentialsData, example: string) =>
+    (gateway === posConfig?.gateway && posConfig?.credentials[name]) ||
+    example;
 
   const registerCredential = (name: keyof PosCredentialsData) =>
     register(`credentials.${name}`, {
@@ -83,12 +116,38 @@ export const posConfigDialog = createOverlay((props) => {
     name: "terminalConfigs",
   });
 
+  const removeTerminalRow = async (index: number) => {
+    try {
+      await deleteRow(
+        getValues(`terminalConfigs.${index}.id`),
+        (id) => removeTerminal.trigger(id),
+        "terminal",
+      );
+      remove(index);
+    } catch {} // Error displayed by toaster
+  };
+
+  const save = (data: PosConfigFormData) => {
+    if (!posConfig) return add.trigger(data);
+
+    // gateway and credentials are only sent together, when new ones were entered
+    return update.trigger({
+      id: posConfig.id,
+      data: hasPosCredentials(data.credentials)
+        ? data
+        : { terminalConfigs: data.terminalConfigs },
+    });
+  };
+
   const onSubmit = handleSubmit(async (posConfigData) => {
-    const promise = toaster.promise(trigger(posConfigData), {
-      loading: { title: "Creating pos config...", description: "Please wait" },
-      success: (posConfig) => ({
-        title: "Creation successful",
-        description: `${posConfig.gateway} pos config has been created`,
+    const promise = toaster.promise(save(posConfigData), {
+      loading: {
+        title: posConfig ? "Updating pos config..." : "Creating pos config...",
+        description: "Please wait",
+      },
+      success: (result) => ({
+        title: posConfig ? "Update successful" : "Creation successful",
+        description: `${result.gateway} pos config has been ${posConfig ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
@@ -116,7 +175,9 @@ export const posConfigDialog = createOverlay((props) => {
                 <Stack>
                   <Fieldset.Legend>Pos config details</Fieldset.Legend>
                   <Fieldset.HelperText>
-                    Please provide the pos config details below.
+                    {posConfig
+                      ? "Leave the credentials blank to keep the saved ones."
+                      : "Please provide the pos config details below."}
                   </Fieldset.HelperText>
                 </Stack>
 
@@ -177,7 +238,7 @@ export const posConfigDialog = createOverlay((props) => {
                     </Field.Root>
 
                     <Field.Root
-                      required
+                      required={!posConfig}
                       disabled={!gateway}
                       invalid={!!errors.credentials?.apiKey}
                     >
@@ -185,7 +246,7 @@ export const posConfigDialog = createOverlay((props) => {
                         API key <Field.RequiredIndicator />
                       </Field.Label>
                       <PasswordInput
-                        placeholder="e.g., sk_live_xxxxxxxx"
+                        placeholder={placeholder("apiKey", "e.g., sk_live_xxxxxxxx")}
                         {...registerCredential("apiKey")}
                       />
                       <Field.HelperText>
@@ -198,14 +259,17 @@ export const posConfigDialog = createOverlay((props) => {
 
                     {hasField("headMerchantId") && (
                       <Field.Root
-                        required
+                        required={!posConfig}
                         invalid={!!errors.credentials?.headMerchantId}
                       >
                         <Field.Label>
                           Head merchant ID <Field.RequiredIndicator />
                         </Field.Label>
                         <Input
-                          placeholder="e.g., 256612345678901"
+                          placeholder={placeholder(
+                            "headMerchantId",
+                            "e.g., 256612345678901",
+                          )}
                           {...registerCredential("headMerchantId")}
                         />
                         <Field.HelperText>
@@ -220,7 +284,10 @@ export const posConfigDialog = createOverlay((props) => {
                       <Field.Root invalid={!!errors.credentials?.merchantId}>
                         <Field.Label>Branch merchant ID</Field.Label>
                         <Input
-                          placeholder="e.g., 256612345678902"
+                          placeholder={placeholder(
+                            "merchantId",
+                            "e.g., 256612345678902",
+                          )}
                           {...registerCredential("merchantId")}
                         />
                         <Field.HelperText>
@@ -233,7 +300,7 @@ export const posConfigDialog = createOverlay((props) => {
                     )}
                     {hasField("merchantPrivateKey") && (
                       <Field.Root
-                        required
+                        required={!posConfig}
                         invalid={!!errors.credentials?.merchantPrivateKey}
                       >
                         <Field.Label>
@@ -253,7 +320,7 @@ export const posConfigDialog = createOverlay((props) => {
                     )}
                     {hasField("gatewayPublicKey") && (
                       <Field.Root
-                        required
+                        required={!posConfig}
                         invalid={!!errors.credentials?.gatewayPublicKey}
                       >
                         <Field.Label>
@@ -275,7 +342,7 @@ export const posConfigDialog = createOverlay((props) => {
 
                   {hasField("subSceneEnum") && (
                     <Field.Root
-                      required
+                      required={!posConfig}
                       invalid={!!errors.credentials?.subSceneEnum}
                     >
                       <Field.Label>
@@ -349,7 +416,13 @@ export const posConfigDialog = createOverlay((props) => {
                         size="sm"
                         type="button"
                         variant="subtle"
-                        onClick={() => remove(index)}
+                        aria-label="Remove terminal"
+                        // a saved pos config keeps at least one terminal
+                        disabled={
+                          removeTerminal.isMutating ||
+                          (!!posConfig && fields.length === 1)
+                        }
+                        onClick={() => removeTerminalRow(index)}
                       >
                         <LuTrash2 />
                       </IconButton>
@@ -378,7 +451,7 @@ export const posConfigDialog = createOverlay((props) => {
                   disabled={!isValid || isSubmitting || isMutating}
                   loading={isSubmitting || isMutating}
                 >
-                  Submit
+                  {posConfig ? "Update" : "Submit"}
                 </Button>
               </Fieldset.Root>
             </Dialog.Body>
@@ -401,5 +474,14 @@ export const PosConfigForm = () => {
     </FormButton>
   );
 };
+
+export const EditPosConfigButton = ({ posConfig }: Required<Props>) => (
+  <EditIconButton
+    aria-label="Edit pos config"
+    onClick={() =>
+      posConfigDialog.open(`pos-config-form-${posConfig.id}`, { posConfig })
+    }
+  />
+);
 
 export const PosConfigFormViewport = posConfigDialog.Viewport;
