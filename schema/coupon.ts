@@ -53,6 +53,7 @@ export const GetAllCouponOutputSchema = createFetchResponseSchema(
   }),
 );
 export type GetAllCouponOutputData = z.infer<typeof GetAllCouponOutputSchema>;
+export type GetAllCouponOutputItemData = GetAllCouponOutputData["data"][number];
 
 // Create
 // Kept unrefined so the update schema below can be derived with .partial()
@@ -166,3 +167,18 @@ export const emptyCoupon: CreateCouponInputData = {
   startsAt: "",
   endsAt: "",
 };
+
+export const formCoupon = (
+  coupon: GetAllCouponOutputItemData,
+): CreateCouponInputData => ({
+  name: coupon.name,
+  code: coupon.code,
+  discountType: coupon.discountType,
+  discountValue: coupon.discountValue,
+  usageLimit: coupon.usageLimit,
+  minOrderValue: coupon.minOrderValue,
+  isActive: coupon.isActive,
+  // the api sends ISO datetimes, the date pickers use YYYY-MM-DD
+  startsAt: coupon.startsAt.slice(0, 10),
+  endsAt: coupon.endsAt.slice(0, 10),
+});

@@ -19,7 +19,7 @@ import {
 import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
+import { EditCouponButton } from "./CouponForm";
 
 interface Props {
   initialCoupons: Promise<GetAllCouponOutputData[]>;
@@ -112,7 +112,7 @@ const CouponTable = ({ initialCoupons, businessId }: Props) => {
                   </Table.Cell>
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton />
+                      <EditCouponButton coupon={coupon} />
                       <DeleteIconButton
                         onClick={() => handleDelete(coupon.id)}
                         disabled={isMutating}

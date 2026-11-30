@@ -1,8 +1,14 @@
 "use client";
 
 import { toaster } from "@/components/ui/toaster";
-import { useAddCoupon } from "@/hooks/coupon";
-import { CreateCouponInputSchema, emptyCoupon } from "@/schema/coupon";
+import { useAddCoupon, useUpdateCoupon } from "@/hooks/coupon";
+import {
+  CreateCouponInputData,
+  CreateCouponInputSchema,
+  emptyCoupon,
+  formCoupon,
+  GetAllCouponOutputItemData,
+} from "@/schema/coupon";
 import { DiscountType } from "@/schema/enums";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
@@ -26,12 +32,19 @@ import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { LuCalendar, LuPlus } from "react-icons/lu";
+import EditIconButton from "./EditIconButton";
 import FormButton from "./FormButton";
 import FormInputGrid from "./FormInputGrid";
 
-export const couponDialog = createOverlay((props) => {
+interface Props {
+  coupon?: GetAllCouponOutputItemData;
+}
+
+export const couponDialog = createOverlay<Props>(({ coupon, ...props }) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { trigger, isMutating } = useAddCoupon(businessId);
+  const add = useAddCoupon(businessId);
+  const update = useUpdateCoupon(businessId);
+  const isMutating = add.isMutating || update.isMutating;
 
   const discountTypeCollection = useMemo(
     () =>
@@ -51,19 +64,22 @@ export const couponDialog = createOverlay((props) => {
     formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: standardSchemaResolver(CreateCouponInputSchema),
-    defaultValues: emptyCoupon,
+    defaultValues: coupon ? formCoupon(coupon) : emptyCoupon,
     mode: "onBlur",
   });
 
+  const save = (data: CreateCouponInputData) =>
+    coupon ? update.trigger({ id: coupon.id, data }) : add.trigger(data);
+
   const onSubmit = handleSubmit(async (couponData) => {
-    const promise = toaster.promise(trigger(couponData), {
+    const promise = toaster.promise(save(couponData), {
       loading: {
-        title: "Creating coupon...",
+        title: coupon ? "Updating coupon..." : "Creating coupon...",
         description: "Please wait",
       },
-      success: (coupon) => ({
-        title: "Creation successful",
-        description: `${coupon.name} coupon has been created`,
+      success: (result) => ({
+        title: coupon ? "Update successful" : "Creation successful",
+        description: `${result.name} coupon has been ${coupon ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
@@ -404,7 +420,7 @@ export const couponDialog = createOverlay((props) => {
                   disabled={!isValid || isSubmitting || isMutating}
                   loading={isSubmitting || isMutating}
                 >
-                  Submit
+                  {coupon ? "Update" : "Submit"}
                 </Button>
               </Fieldset.Root>
             </Dialog.Body>
@@ -427,5 +443,12 @@ export const CouponForm = () => {
     </FormButton>
   );
 };
+
+export const EditCouponButton = ({ coupon }: Required<Props>) => (
+  <EditIconButton
+    aria-label="Edit coupon"
+    onClick={() => couponDialog.open(`coupon-form-${coupon.id}`, { coupon })}
+  />
+);
 
 export const CouponFormViewport = couponDialog.Viewport;
