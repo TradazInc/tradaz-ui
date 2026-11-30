@@ -38,37 +38,6 @@ import { LuPlus, LuTrash2 } from "react-icons/lu";
 import EditIconButton from "./EditIconButton";
 import FormButton from "./FormButton";
 
-type NumericMethodField = "price" | "deliveryDaysMin" | "deliveryDaysMax";
-
-interface NumberFieldProps {
-  control: Control<CreateShippingConfigInputData>;
-  name: `shippingMethods.${number}.${NumericMethodField}`;
-  step: number;
-}
-
-const NumberField = ({ control, name, step }: NumberFieldProps) => (
-  <Controller
-    control={control}
-    name={name}
-    render={({ field }) => (
-      <NumberInput.Root
-        min={0}
-        step={step}
-        w={"full"}
-        name={field.name}
-        disabled={field.disabled}
-        value={field.value?.toString()}
-        onValueChange={({ valueAsNumber }) =>
-          field.onChange(Number.isNaN(valueAsNumber) ? 0 : valueAsNumber)
-        }
-      >
-        <NumberInput.Control />
-        <NumberInput.Input onBlur={field.onBlur} />
-      </NumberInput.Root>
-    )}
-  />
-);
-
 interface Props {
   shippingConfig?: GetShippingConfigOutputData;
 }
@@ -335,3 +304,34 @@ export const EditShippingConfigButton = ({
 );
 
 export const ShippingConfigFormViewport = shippingConfigDialog.Viewport;
+
+type NumericMethodField = "price" | "deliveryDaysMin" | "deliveryDaysMax";
+
+interface NumberFieldProps {
+  control: Control<CreateShippingConfigInputData>;
+  name: `shippingMethods.${number}.${NumericMethodField}`;
+  step: number;
+}
+
+const NumberField = ({ control, name, step }: NumberFieldProps) => (
+  <Controller
+    control={control}
+    name={name}
+    render={({ field }) => (
+      <NumberInput.Root
+        min={0}
+        step={step}
+        w={"full"}
+        name={field.name}
+        disabled={field.disabled}
+        value={field.value?.toString()}
+        onValueChange={({ valueAsNumber }) =>
+          field.onChange(Number.isNaN(valueAsNumber) ? 0 : valueAsNumber)
+        }
+      >
+        <NumberInput.Control />
+        <NumberInput.Input onBlur={field.onBlur} />
+      </NumberInput.Root>
+    )}
+  />
+);
