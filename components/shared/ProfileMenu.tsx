@@ -13,6 +13,7 @@ import { ProfileAvatar } from "./ProfileAvatar";
 export const ProfileMenu = () => {
   const { data: session } = useSession();
   const { trigger, isMutating } = useSignOut();
+  const signin = `${sectionOf(usePathname()) ?? ""}/signin`; // "/merchant/signin"
 
   const handleLogout = async () => {
     const promise = toaster.promise(trigger(), {
@@ -27,7 +28,7 @@ export const ProfileMenu = () => {
     try {
       const data = await promise.unwrap();
       if (data.success) {
-        window.location.assign(`${sectionOf(usePathname()) ?? ""}/signin`);
+        window.location.assign(signin);
       } else if (promise.id) {
         toaster.update(promise.id, {
           title: "Unable to logout",
