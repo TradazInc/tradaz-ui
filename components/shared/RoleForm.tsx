@@ -1,8 +1,14 @@
 "use client";
 
 import { toaster } from "@/components/ui/toaster";
-import { useAddRole } from "@/hooks/role";
-import { CreateRoleInputSchema, emptyRole } from "@/schema/role";
+import { useAddRole, useUpdateRole } from "@/hooks/role";
+import {
+  CreateRoleInputData,
+  CreateRoleInputSchema,
+  emptyRole,
+  formRole,
+  GetRoleOutputData,
+} from "@/schema/role";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Button,
@@ -18,13 +24,20 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
+import EditIconButton from "./EditIconButton";
 import FormButton from "./FormButton";
 import { PermissionPicker } from "./PermissionPicker";
 import { orgStatements } from "@/lib/organizationAc";
 
-export const roleDialog = createOverlay((props) => {
+interface Props {
+  role?: GetRoleOutputData;
+}
+
+export const roleDialog = createOverlay<Props>(({ role, ...props }) => {
   const { businessId } = useParams<{ businessId?: string }>();
-  const { trigger, isMutating } = useAddRole(businessId);
+  const add = useAddRole(businessId);
+  const update = useUpdateRole(businessId);
+  const isMutating = add.isMutating || update.isMutating;
 
   const {
     control,
@@ -33,16 +46,24 @@ export const roleDialog = createOverlay((props) => {
     formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: standardSchemaResolver(CreateRoleInputSchema),
-    defaultValues: emptyRole,
+    defaultValues: role ? formRole(role) : emptyRole,
     mode: "onBlur",
   });
 
+  const save = (data: CreateRoleInputData) =>
+    role
+      ? update.trigger({ id: role.id, data: { permission: data.permission } })
+      : add.trigger(data);
+
   const onSubmit = handleSubmit(async (roleData) => {
-    const promise = toaster.promise(trigger(roleData), {
-      loading: { title: "Creating role...", description: "Please wait" },
+    const promise = toaster.promise(save(roleData), {
+      loading: {
+        title: role ? "Updating role..." : "Creating role...",
+        description: "Please wait",
+      },
       success: () => ({
-        title: "Creation successful",
-        description: `${roleData.role} role has been created`,
+        title: role ? "Update successful" : "Creation successful",
+        description: `${roleData.role} role has been ${role ? "updated" : "created"}`,
       }),
       error: errorToastOptions,
     });
@@ -79,12 +100,16 @@ export const roleDialog = createOverlay((props) => {
                     <Field.Label>
                       Name <Field.RequiredIndicator />
                     </Field.Label>
+                    {/* readOnly, not disabled: disabled fields submit as undefined */}
                     <Input
+                      readOnly={!!role}
                       placeholder="e.g., sales-manager"
                       {...register("role")}
                     />
                     <Field.HelperText>
-                      Lowercase letters, numbers and hyphens
+                      {role
+                        ? "Role names can't be changed"
+                        : "Lowercase letters, numbers and hyphens"}
                     </Field.HelperText>
                     <Field.ErrorText>{errors.role?.message}</Field.ErrorText>
                   </Field.Root>
@@ -125,7 +150,7 @@ export const roleDialog = createOverlay((props) => {
                   disabled={!isValid || isSubmitting || isMutating}
                   loading={isSubmitting || isMutating}
                 >
-                  Submit
+                  {role ? "Update" : "Submit"}
                 </Button>
               </Fieldset.Root>
             </Dialog.Body>
@@ -144,5 +169,17 @@ export const RoleForm = () => {
     </FormButton>
   );
 };
+
+// Default roles aren't stored, so they have no role to edit
+export const EditRoleButton = ({
+  role,
+  disabled,
+}: Props & { disabled?: boolean }) => (
+  <EditIconButton
+    aria-label="Edit role"
+    disabled={disabled || !role}
+    onClick={() => role && roleDialog.open(`role-form-${role.id}`, { role })}
+  />
+);
 
 export const RoleFormViewport = roleDialog.Viewport;

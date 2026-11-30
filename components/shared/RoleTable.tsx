@@ -7,8 +7,8 @@ import { GetAllRolesOutputData } from "@/schema/role";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import { Box, Button, ButtonGroup, For, Table, Text } from "@chakra-ui/react";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
 import PermissionBadges from "./PermissionBadges";
+import { EditRoleButton } from "./RoleForm";
 
 interface Props {
   initialRoles: Promise<GetAllRolesOutputData>;
@@ -77,9 +77,9 @@ const RoleTable = ({ initialRoles, businessId }: Props) => {
                 </Table.Cell>
                 <Table.Cell textAlign="end">
                   <ButtonGroup size="sm" variant="outline">
-                    <EditIconButton
-                      aria-label="Edit role"
-                      disabled={isMutating || !role.createdAt}
+                    <EditRoleButton
+                      role={roles?.find(({ id }) => id === role.id)}
+                      disabled={isMutating}
                     />
                     <DeleteIconButton
                       aria-label="Delete role"

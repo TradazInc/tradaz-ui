@@ -55,4 +55,20 @@ export const CreateRoleInputSchema = z.object({
 });
 export type CreateRoleInputData = z.infer<typeof CreateRoleInputSchema>;
 
+// Update (only permissions change, role name is the same)
+export const UpdateRoleInputSchema = CreateRoleInputSchema.pick({
+  permission: true,
+});
+export type UpdateRoleInputData = z.infer<typeof UpdateRoleInputSchema>;
+
 export const emptyRole: CreateRoleInputData = { role: "", permission: {} };
+
+export const formRole = (role: GetRoleOutputData): CreateRoleInputData => ({
+  role: role.role,
+  // keep only resources the permission picker knows about
+  permission: Object.fromEntries(
+    Object.entries(role.permission ?? {}).filter(([resource]) =>
+      (resources as readonly string[]).includes(resource),
+    ),
+  ),
+});

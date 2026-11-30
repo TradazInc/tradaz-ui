@@ -1,6 +1,6 @@
 import { MEMBER_ROLE_KEY, ROLE_KEY } from "@/data/cacheKeys";
 import { authClient, authConfig } from "@/lib/authClient";
-import { CreateRoleInputData } from "@/schema/role";
+import { CreateRoleInputData, UpdateRoleInputData } from "@/schema/role";
 import { cache } from "@/utilities/cacheKey";
 import { toPermission } from "@/utilities/toPermission";
 import useSWR, { SWRConfiguration } from "swr";
@@ -38,6 +38,19 @@ export const useAddRole = (organizationId: string | undefined) => {
         role: arg.role,
         permission: toPermission(arg.permission),
         organizationId,
+        fetchOptions: authConfig,
+      }),
+  );
+};
+
+export const useUpdateRole = (organizationId: string | undefined) => {
+  return useSWRMutation(
+    cache.scopedKey(ROLE_KEY, organizationId),
+    (key, { arg }: { arg: { id: string; data: UpdateRoleInputData } }) =>
+      authClient.organization.updateRole({
+        roleId: arg.id,
+        organizationId,
+        data: { permission: toPermission(arg.data.permission) },
         fetchOptions: authConfig,
       }),
   );
