@@ -25,7 +25,7 @@ import {
 import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import DeleteIconButton from "./DeleteIconButton";
-import EditIconButton from "./EditIconButton";
+import { EditShippingConfigButton } from "./ShippingConfigForm";
 
 interface Props {
   initialShippingConfigs: Promise<GetAllShippingConfigOutputData[]>;
@@ -121,7 +121,9 @@ const ShippingConfigTable = ({ initialShippingConfigs, businessId }: Props) => {
                   </Table.Cell>
                   <Table.Cell textAlign="end">
                     <ButtonGroup size="sm" variant="outline">
-                      <EditIconButton aria-label="Edit shipping config" />
+                      <EditShippingConfigButton
+                        shippingConfig={shippingConfig}
+                      />
                       <DeleteIconButton
                         aria-label="Delete shipping config"
                         onClick={() => handleDelete(shippingConfig.id)}

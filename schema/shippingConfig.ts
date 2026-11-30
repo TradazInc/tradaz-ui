@@ -41,7 +41,11 @@ export type GetAllShippingConfigOutputData = z.infer<
 >;
 
 // Create
+// methods keep their id so the api updates them instead of creating new ones
+export const CreateShippingConfigOutputSchema = GetShippingConfigOutputSchema;
 export const CreateShippingMethodInputSchema = z.object({
+  id: z.cuid2().optional(),
+
   name: z
     .string({ error: "name is required" })
     .min(2, { error: "name must be at least 2 letters long" }),
@@ -71,10 +75,10 @@ export const CreateShippingConfigInputSchema = z.object({
     .array(CreateShippingMethodInputSchema)
     .min(1, { error: "add at least one method" }),
 });
+
 export type CreateShippingConfigInputData = z.input<
   typeof CreateShippingConfigInputSchema
 >;
-export const CreateShippingConfigOutputSchema = GetShippingConfigOutputSchema;
 
 // Update
 export const UpdateShippingConfigParamSchema = z.object({
@@ -82,14 +86,7 @@ export const UpdateShippingConfigParamSchema = z.object({
 });
 
 export const UpdateShippingConfigInputSchema =
-  CreateShippingConfigInputSchema.partial().extend({
-    shippingMethods: z
-      .array(
-        CreateShippingMethodInputSchema.extend({ id: z.cuid2().optional() }),
-      )
-      .min(1, { error: "add at least one method" })
-      .optional(),
-  });
+  CreateShippingConfigInputSchema.partial();
 export type UpdateShippingConfigInputData = z.input<
   typeof UpdateShippingConfigInputSchema
 >;
@@ -121,3 +118,16 @@ export const emptyShippingConfig: CreateShippingConfigInputData = {
   carrier: "",
   shippingMethods: [emptyShippingMethod],
 };
+
+export const formShippingConfig = (
+  shippingConfig: GetShippingConfigOutputData,
+): CreateShippingConfigInputData => ({
+  carrier: shippingConfig.carrier,
+  shippingMethods: shippingConfig.shippingMethods.map((method) => ({
+    id: method.id,
+    name: method.name,
+    price: method.price,
+    deliveryDaysMin: method.deliveryDaysMin,
+    deliveryDaysMax: method.deliveryDaysMax,
+  })),
+});
