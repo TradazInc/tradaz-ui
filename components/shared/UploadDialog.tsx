@@ -32,8 +32,9 @@ import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
 interface Props {
   value: string[];
-  // Called with each uploaded URL, the form adds it to its own state
   onUpload: (url: string) => void;
+  onRemove?: (index: number) => void;
+  removeDisabled?: boolean;
   disabled?: boolean;
   maxFiles: number;
   maxFileSize: number;
@@ -45,6 +46,8 @@ export const UploadDialog = ({
   maxFiles,
   maxFileSize,
   onUpload,
+  onRemove,
+  removeDisabled,
   value,
   showCarousel = true,
 }: Props) => {
@@ -68,7 +71,7 @@ export const UploadDialog = ({
           <Carousel.ItemGroup w="full">
             {value.length > 0
               ? value.map((url, index) => (
-                  <Carousel.Item key={url} index={index}>
+                  <Carousel.Item key={url} index={index} position="relative">
                     <Box rounded="md" asChild>
                       <CldImage
                         src={url}
@@ -77,6 +80,18 @@ export const UploadDialog = ({
                         alt={`File ${index + 1}`}
                       />
                     </Box>
+                    {onRemove && (
+                      <CloseButton
+                        size="2xs"
+                        variant="solid"
+                        position="absolute"
+                        top={1}
+                        right={1}
+                        aria-label={`Remove file ${index + 1}`}
+                        disabled={disabled || removeDisabled}
+                        onClick={() => onRemove(index)}
+                      />
+                    )}
                   </Carousel.Item>
                 ))
               : items.map((_, index) => (
