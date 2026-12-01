@@ -1,13 +1,12 @@
-FROM node:26.14-alpine3.24
+FROM oven/bun:1.4.0-alpine
 
 RUN addgroup app && adduser -S -G app app
 USER app
 
 WORKDIR /app
-COPY package*.json .
-RUN npm ci
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 COPY . .
 
 EXPOSE 3000
-
-CMD ["npm", "start"]
+CMD ["bun", "start"]
