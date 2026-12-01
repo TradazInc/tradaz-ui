@@ -21,3 +21,10 @@ export const emptyInvitation: CreateInvitationInputData = {
 
 export type GetInvitationOutputData = typeof authClient.$Infer.Invitation;
 export type GetAllInvitationOutputData = GetInvitationOutputData[];
+
+// Invitations received by the signed-in user (includes organizationName)
+export type GetAllUserInvitationOutputData = NonNullable<
+  Awaited<
+    ReturnType<typeof authClient.organization.listUserInvitations>
+  >["data"]
+>;

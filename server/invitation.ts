@@ -6,3 +6,9 @@ export async function getInvitations(organizationId?: string) {
     fetchOptions: authConfig,
   });
 }
+
+export async function getUserInvitations() {
+  return authClient.organization.listUserInvitations({
+    fetchOptions: authConfig,
+  });
+}

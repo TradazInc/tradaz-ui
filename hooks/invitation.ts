@@ -3,6 +3,7 @@ import { authClient, authConfig } from "@/lib/authClient";
 import {
   CreateInvitationInputData,
   GetAllInvitationOutputData,
+  GetAllUserInvitationOutputData,
 } from "@/schema/invitation";
 import { cache } from "@/utilities/cacheKey";
 import useSWR, { SWRConfiguration, useSWRConfig } from "swr";
@@ -23,9 +24,14 @@ export const useInvitations = (
   );
 };
 
-export const useUserInvitations = () => {
-  return useSWR(cache.key(INVITATION_KEY), () =>
-    authClient.organization.listUserInvitations(),
+export const useUserInvitations = (
+  config?: SWRConfiguration<GetAllUserInvitationOutputData, Error>,
+) => {
+  return useSWR(
+    cache.key(INVITATION_KEY),
+    () =>
+      authClient.organization.listUserInvitations({ fetchOptions: authConfig }),
+    config,
   );
 };
 

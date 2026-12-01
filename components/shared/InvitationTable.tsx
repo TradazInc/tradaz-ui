@@ -14,10 +14,12 @@ import {
   GetInvitationOutputData,
 } from "@/schema/invitation";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
-import { invitationStatus } from "@/utilities/invitationStatus";
+import {
+  invitationStatus,
+  invitationStatusColor,
+} from "@/utilities/invitationStatus";
 import {
   Badge,
-  BadgeProps,
   Box,
   Button,
   ButtonGroup,
@@ -34,14 +36,6 @@ interface Props {
   initialInvitations: Promise<GetAllInvitationOutputData>;
   businessId: string | undefined;
 }
-
-const statusColor: Record<string, BadgeProps["colorPalette"]> = {
-  pending: "yellow",
-  accepted: "green",
-  rejected: "red",
-  canceled: "gray",
-  expired: "gray",
-};
 
 const InvitationTable = ({ initialInvitations, businessId }: Props) => {
   const { data, error, mutate } = useInvitations(businessId, {
@@ -137,7 +131,7 @@ const InvitationTable = ({ initialInvitations, businessId }: Props) => {
                       : "—"}
                   </Table.Cell>
                   <Table.Cell>
-                    <Badge colorPalette={statusColor[status]}>{status}</Badge>
+                    <Badge colorPalette={invitationStatusColor[status]}>{status}</Badge>
                   </Table.Cell>
                   <Table.Cell>
                     {new Date(invitation.expiresAt).toDateString()}
