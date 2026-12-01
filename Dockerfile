@@ -1,4 +1,4 @@
-FROM node:22.23.5-alpine
+FROM node:26.14-alpine3.24
 
 RUN addgroup app && adduser -S -G app app
 USER app
