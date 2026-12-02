@@ -5,8 +5,8 @@ import { Avatar, Card, HStack, Span, Stack, Text } from "@chakra-ui/react";
 import { formatDistanceToNowStrict } from "date-fns";
 import NextLink from "next/link";
 import { MdShoppingCartCheckout } from "react-icons/md";
-import CardDeleteButton from "./CardDeleteButton";
-import CardViewButton from "./CardViewButton";
+import { CardDeleteButton } from "./CardDeleteButton";
+import { CardViewButton } from "./CardViewButton";
 
 interface Props {
   href: string;

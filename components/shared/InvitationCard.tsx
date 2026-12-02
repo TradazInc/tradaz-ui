@@ -12,8 +12,8 @@ import { Avatar, Card, HStack, Stack, Strong, Text } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import { LuCheck, LuX } from "react-icons/lu";
 import { toaster } from "../ui/toaster";
-import CardDeleteButton from "./CardDeleteButton";
-import CardViewButton from "./CardViewButton";
+import { CardDeleteButton } from "./CardDeleteButton";
+import { CardViewButton } from "./CardViewButton";
 
 export const InvitationCard = ({ invitationId }: { invitationId: string }) => {
   const { data: session } = useSession();

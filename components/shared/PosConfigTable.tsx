@@ -21,7 +21,7 @@ import {
 import { useMemo } from "react";
 import { HiCog } from "react-icons/hi";
 import InfiniteScroll from "react-infinite-scroll-component";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditPosConfigButton } from "./PosConfigForm";
 
 interface Props {

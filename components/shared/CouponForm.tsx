@@ -32,7 +32,7 @@ import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { LuCalendar, LuPlus } from "react-icons/lu";
-import EditIconButton from "./EditIconButton";
+import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import FormInputGrid from "./FormInputGrid";
 

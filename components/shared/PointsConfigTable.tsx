@@ -16,7 +16,7 @@ import {
 import { useMemo } from "react";
 import EmptyPage from "@/components/shared/EmptyPage";
 import InfiniteScroll from "react-infinite-scroll-component";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditPointsConfigButton } from "./PointsConfigForm";
 
 interface Props {

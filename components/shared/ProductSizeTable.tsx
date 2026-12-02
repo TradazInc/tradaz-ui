@@ -19,7 +19,7 @@ import {
 import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import ProductSizeSquare from "./ProductSizeSquare";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditProductSizeButton } from "./ProductSizeForm";
 
 interface Props {

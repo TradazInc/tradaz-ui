@@ -15,7 +15,7 @@ import {
 } from "@chakra-ui/react";
 import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditSubaccountButton } from "./SubaccountForm";
 
 interface Props {

@@ -6,7 +6,7 @@ interface Props extends IconButtonProps {
   href?: string;
 }
 
-const EditIconButton = ({ children, href, ...props }: Props) => {
+export const EditIconButton = ({ children, href, ...props }: Props) => {
   if (href)
     return (
       <IconButton variant={"outline"} {...props} asChild>
@@ -22,5 +22,3 @@ const EditIconButton = ({ children, href, ...props }: Props) => {
     </IconButton>
   );
 };
-
-export default EditIconButton;

@@ -4,8 +4,8 @@ import { Card, DataList, HStack, Image } from "@chakra-ui/react";
 import { CldImage } from "next-cloudinary";
 import NextImage from "next/image";
 import NextLink from "next/link";
-import CardDeleteButton from "./CardDeleteButton";
-import CardViewButton from "./CardViewButton";
+import { CardDeleteButton } from "./CardDeleteButton";
+import { CardViewButton } from "./CardViewButton";
 import StatusIndicator from "./StatusIndicator";
 
 interface Props {

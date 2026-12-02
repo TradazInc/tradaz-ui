@@ -23,7 +23,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { LuMinus, LuPlus, LuShoppingCart } from "react-icons/lu";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 import EmptyPage from "./EmptyPage";
 import ProductSearch from "./ProductSearch";
 import ProductSizeSquare from "./ProductSizeSquare";

@@ -30,7 +30,7 @@ import {
 } from "@chakra-ui/react";
 import { useMemo } from "react";
 import { LuSend } from "react-icons/lu";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 
 interface Props {
   initialInvitations: Promise<GetAllInvitationOutputData>;
@@ -131,7 +131,9 @@ const InvitationTable = ({ initialInvitations, businessId }: Props) => {
                       : "—"}
                   </Table.Cell>
                   <Table.Cell>
-                    <Badge colorPalette={invitationStatusColor[status]}>{status}</Badge>
+                    <Badge colorPalette={invitationStatusColor[status]}>
+                      {status}
+                    </Badge>
                   </Table.Cell>
                   <Table.Cell>
                     {new Date(invitation.expiresAt).toDateString()}

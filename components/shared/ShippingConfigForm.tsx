@@ -35,7 +35,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { Control, Controller, useFieldArray, useForm } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
-import EditIconButton from "./EditIconButton";
+import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 
 interface Props {

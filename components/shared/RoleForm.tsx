@@ -24,7 +24,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
-import EditIconButton from "./EditIconButton";
+import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import { PermissionPicker } from "./PermissionPicker";
 import { orgStatements } from "@/lib/organizationAc";

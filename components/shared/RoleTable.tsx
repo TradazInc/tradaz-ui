@@ -6,7 +6,7 @@ import { defaultRoles } from "@/lib/organizationAc";
 import { GetAllRolesOutputData } from "@/schema/role";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import { Box, Button, ButtonGroup, For, Table, Text } from "@chakra-ui/react";
-import DeleteIconButton from "./DeleteIconButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 import PermissionBadges from "./PermissionBadges";
 import { EditRoleButton } from "./RoleForm";
 

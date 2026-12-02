@@ -33,7 +33,7 @@ import { useId, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import InfiniteScroll from "react-infinite-scroll-component";
-import EditIconButton from "./EditIconButton";
+import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import FormInputGrid from "./FormInputGrid";
 
