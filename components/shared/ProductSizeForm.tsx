@@ -23,7 +23,6 @@ import {
   Dialog,
   Field,
   Fieldset,
-  IconButton,
   Input,
   Portal,
   Stack,
@@ -32,9 +31,9 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
-import { DeleteIconButton } from "./DeleteIconButton";
 
 interface Props {
   sizeType?: GetAllSizeTypeOutputData["data"][number];
