@@ -33,13 +33,15 @@ export const DeleteIconButton = ({
               <Dialog.Title>Please Confirm</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
-              <p>Are you sure you want to delete this?</p>
+              <p>Are you sure you want to delete this item?</p>
             </Dialog.Body>
             <Dialog.Footer>
               <Dialog.ActionTrigger asChild>
                 <Button variant="outline">Cancel</Button>
               </Dialog.ActionTrigger>
-              <Button onClick={onClick}>Delete</Button>
+              <Button colorPalette={"red"} onClick={onClick}>
+                Delete
+              </Button>
             </Dialog.Footer>
             <Dialog.CloseTrigger asChild>
               <CloseButton size="sm" />
