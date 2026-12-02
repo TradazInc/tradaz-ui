@@ -7,12 +7,12 @@ import {
   useUpdateShippingConfig,
 } from "@/hooks/shippingConfig";
 import {
+  CreateShippingConfigInputData,
+  CreateShippingConfigInputSchema,
   emptyShippingConfig,
   emptyShippingMethod,
   formShippingConfig,
   GetShippingConfigOutputData,
-  CreateShippingConfigInputData,
-  CreateShippingConfigInputSchema,
 } from "@/schema/shippingConfig";
 import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
@@ -24,7 +24,6 @@ import {
   Field,
   Fieldset,
   HStack,
-  IconButton,
   Input,
   NumberInput,
   Portal,
@@ -35,6 +34,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { Control, Controller, useFieldArray, useForm } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 
@@ -224,7 +224,7 @@ export const shippingConfigDialog = createOverlay<Props>(
                             </Field.Root>
                           </SimpleGrid>
 
-                          <IconButton
+                          <DeleteIconButton
                             size="sm"
                             type="button"
                             variant="subtle"
@@ -237,7 +237,7 @@ export const shippingConfigDialog = createOverlay<Props>(
                             onClick={() => removeMethodRow(index)}
                           >
                             <LuTrash2 />
-                          </IconButton>
+                          </DeleteIconButton>
                         </HStack>
                       );
                     })}

@@ -1,6 +1,6 @@
 "use client";
 
-import { emptyVariation, CreateProductInputData } from "@/schema/product";
+import { CreateProductInputData, emptyVariation } from "@/schema/product";
 import { GetAllSizeTypeOutputData } from "@/schema/sizeType";
 import {
   Box,
@@ -30,6 +30,7 @@ import {
   useWatch,
 } from "react-hook-form";
 import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
+import { DeleteIconButton } from "./DeleteIconButton";
 import FormInputGrid from "./FormInputGrid";
 import TeamVariationField from "./TeamVariationField";
 
@@ -119,13 +120,13 @@ const VariationField = ({
               >
                 <LuCopy />
               </IconButton>
-              <IconButton
+              <DeleteIconButton
                 aria-label="Remove variation"
                 disabled={isDeleting || (keepLastRow && fields.length === 1)}
                 onClick={() => removeVariation(index)}
               >
                 <LuTrash2 />
-              </IconButton>
+              </DeleteIconButton>
             </ButtonGroup>
           </HStack>
 

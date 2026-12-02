@@ -1,13 +1,12 @@
 "use client";
 
-import { emptyTeamVariation, CreateProductInputData } from "@/schema/product";
 import { useStores } from "@/hooks/store";
+import { CreateProductInputData, emptyTeamVariation } from "@/schema/product";
 import {
   Button,
   createListCollection,
   Field,
   Fieldset,
-  IconButton,
   NumberInput,
   Portal,
   Select,
@@ -22,6 +21,7 @@ import {
   useFieldArray,
 } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
+import { DeleteIconButton } from "./DeleteIconButton";
 
 interface Props {
   control: Control<CreateProductInputData>;
@@ -62,6 +62,13 @@ const TeamVariationField = ({
   });
   const teamVariationErrors =
     errors.variations?.[variationIndex]?.teamVariations;
+
+  const removeStoreVariation = async (index: number) => {
+    try {
+      await onDelete?.(index);
+      remove(index);
+    } catch {} // Error displayed by toaster
+  };
 
   return (
     <Fieldset.Root invalid={!!teamVariationErrors?.root?.message}>
@@ -177,21 +184,16 @@ const TeamVariationField = ({
             </Field.ErrorText>
           </Field.Root>
 
-          <IconButton
+          <DeleteIconButton
             size="sm"
             variant="outline"
             alignSelf={"center"}
             aria-label="Remove branch"
             disabled={isDeleting || (keepLastRow && fields.length === 1)}
-            onClick={async () => {
-              try {
-                await onDelete?.(index);
-                remove(index);
-              } catch {} // Error displayed by toaster
-            }}
+            onClick={() => removeStoreVariation(index)}
           >
             <LuTrash2 />
-          </IconButton>
+          </DeleteIconButton>
         </Fieldset.Content>
       ))}
 

@@ -34,6 +34,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
+import { DeleteIconButton } from "./DeleteIconButton";
 
 interface Props {
   sizeType?: GetAllSizeTypeOutputData["data"][number];
@@ -159,7 +160,7 @@ export const productSizeDialog = createOverlay<Props>(
                           </Field.ErrorText>
                         </Field.Root>
 
-                        <IconButton
+                        <DeleteIconButton
                           size="sm"
                           type="button"
                           variant="subtle"
@@ -172,7 +173,7 @@ export const productSizeDialog = createOverlay<Props>(
                           onClick={() => removeSizeRow(index)}
                         >
                           <LuTrash2 />
-                        </IconButton>
+                        </DeleteIconButton>
                       </Fieldset.Content>
                     ))}
 

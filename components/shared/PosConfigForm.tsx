@@ -31,7 +31,6 @@ import {
   Dialog,
   Field,
   Fieldset,
-  IconButton,
   Input,
   Portal,
   Select,
@@ -42,6 +41,7 @@ import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
+import { DeleteIconButton } from "./DeleteIconButton";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import FormInputGrid from "./FormInputGrid";
@@ -420,7 +420,7 @@ export const posConfigDialog = createOverlay<Props>(
                           </Field.ErrorText>
                         </Field.Root>
 
-                        <IconButton
+                        <DeleteIconButton
                           size="sm"
                           type="button"
                           variant="subtle"
@@ -433,7 +433,7 @@ export const posConfigDialog = createOverlay<Props>(
                           onClick={() => removeTerminalRow(index)}
                         >
                           <LuTrash2 />
-                        </IconButton>
+                        </DeleteIconButton>
                       </Fieldset.Content>
                     ))}
 
