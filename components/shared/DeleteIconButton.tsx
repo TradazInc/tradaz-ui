@@ -39,7 +39,7 @@ export const DeleteIconButton = ({
               <Dialog.ActionTrigger asChild>
                 <Button variant="outline">Cancel</Button>
               </Dialog.ActionTrigger>
-              <Button colorPalette={"red"} onClick={onClick}>
+              <Button variant={"subtle"} colorPalette={"red"} onClick={onClick}>
                 Delete
               </Button>
             </Dialog.Footer>
