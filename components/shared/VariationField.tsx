@@ -22,11 +22,9 @@ import {
 } from "@chakra-ui/react";
 import { useMemo } from "react";
 import {
-  Control,
   Controller,
-  FieldErrors,
   useFieldArray,
-  UseFormGetValues,
+  UseFormReturn,
   useWatch,
 } from "react-hook-form";
 import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
@@ -35,9 +33,7 @@ import FormInputGrid from "./FormInputGrid";
 import TeamVariationField from "./TeamVariationField";
 
 interface Props {
-  control: Control<CreateProductInputData>;
-  errors: FieldErrors<CreateProductInputData>;
-  getValues: UseFormGetValues<CreateProductInputData>;
+  form: UseFormReturn<CreateProductInputData>;
   sizeTypes: GetAllSizeTypeOutputData["data"];
   isLoading: boolean;
   onDeleteVariation?: (index: number) => Promise<void>;
@@ -50,9 +46,7 @@ interface Props {
 }
 
 const VariationField = ({
-  control,
-  errors,
-  getValues,
+  form,
   sizeTypes,
   isLoading,
   onDeleteVariation,
@@ -60,10 +54,30 @@ const VariationField = ({
   isDeleting,
   keepLastRow,
 }: Props) => {
+  // Initialize hook form
+  const {
+    control,
+    getValues,
+    formState: { errors },
+  } = form;
   const { fields, append, insert, remove } = useFieldArray({
     control,
     name: "variations",
   });
+  const selectedSizeTypeId = useWatch({ control, name: "sizeTypeId" });
+
+  // Recompute size collection when size type changes
+  const sizeCollection = useMemo(
+    () =>
+      createListCollection({
+        items:
+          sizeTypes.find((sizeType) => sizeType.id === selectedSizeTypeId)
+            ?.sizes ?? [],
+        itemToValue: (item) => item.id,
+        itemToString: (item) => item.value,
+      }),
+    [sizeTypes, selectedSizeTypeId],
+  );
 
   // Insert a deep copy of the variation's current values directly below it.
   // Ids are dropped so the copy is created, not saved over the original
@@ -85,20 +99,6 @@ const VariationField = ({
       remove(index);
     } catch {} // Error displayed by toaster
   };
-
-  // Recompute size collection when size type changes
-  const selectedSizeTypeId = useWatch({ control, name: "sizeTypeId" });
-  const sizeCollection = useMemo(
-    () =>
-      createListCollection({
-        items:
-          sizeTypes.find((sizeType) => sizeType.id === selectedSizeTypeId)
-            ?.sizes ?? [],
-        itemToValue: (item) => item.id,
-        itemToString: (item) => item.value,
-      }),
-    [sizeTypes, selectedSizeTypeId],
-  );
 
   return (
     <Fieldset.Root invalid={!!errors.variations?.root?.message}>
@@ -279,8 +279,7 @@ const VariationField = ({
           </FormInputGrid>
 
           <TeamVariationField
-            control={control}
-            errors={errors}
+            form={form}
             variationIndex={index}
             isDeleting={isDeleting}
             keepLastRow={keepLastRow}

@@ -114,6 +114,11 @@ const ProductForm = ({ product }: Props) => {
     [],
   );
 
+  const form = useForm<CreateProductInputData>({
+    resolver: standardSchemaResolver(CreateProductInputSchema),
+    defaultValues: product ? formProduct(product) : emptyProduct,
+    mode: "onBlur",
+  });
   const {
     control,
     register,
@@ -121,11 +126,7 @@ const ProductForm = ({ product }: Props) => {
     getValues,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
-  } = useForm<CreateProductInputData>({
-    resolver: standardSchemaResolver(CreateProductInputSchema),
-    defaultValues: product ? formProduct(product) : emptyProduct,
-    mode: "onBlur",
-  });
+  } = form;
 
   // Clear sizes when size type changes
   const clearVariationSizes = () =>
@@ -496,9 +497,7 @@ const ProductForm = ({ product }: Props) => {
         </FormInputGrid>
 
         <VariationField
-          control={control}
-          errors={errors}
-          getValues={getValues}
+          form={form}
           isLoading={sizeTypes.isLoading}
           sizeTypes={parsedSizeTypes.flatData}
           isDeleting={isDeleting}
