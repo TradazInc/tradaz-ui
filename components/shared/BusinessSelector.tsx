@@ -85,9 +85,7 @@ export const BusinessSelector = () => {
           <TradazLogo h={3} />
         </Link>
 
-        <Breadcrumb.Separator>
-          <LiaSlashSolid />
-        </Breadcrumb.Separator>
+        <Breadcrumb.Separator />
 
         <Breadcrumb.Item>
           <BusinessSelectorMenu data={businesses.data}>
@@ -105,9 +103,7 @@ export const BusinessSelector = () => {
 
         {activeStore && (
           <>
-            <Breadcrumb.Separator>
-              <LiaSlashSolid />
-            </Breadcrumb.Separator>
+            <Breadcrumb.Separator />
 
             <Breadcrumb.Item>
               <BusinessSelectorMenu data={stores.data}>
