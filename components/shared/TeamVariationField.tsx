@@ -17,23 +17,20 @@ import { useMemo } from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
+import { useFormPending } from "./FormPendingContext";
+import { deleteRow } from "@/utilities/deleteRow";
+import { useRemoveStoreVariation } from "@/hooks/product";
 
 interface Props {
   variationIndex: number;
-  onDelete?: (index: number) => Promise<void>;
-  isDeleting?: boolean;
-  keepLastRow?: boolean;
 }
 
-const TeamVariationField = ({
-  variationIndex,
-  onDelete,
-  isDeleting,
-  keepLastRow,
-}: Props) => {
+const TeamVariationField = ({ variationIndex }: Props) => {
   // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
   const { data, isLoading, error, mutate } = useStores(businessId);
+  const { isPending, setIsPending } = useFormPending();
+  const { trigger } = useRemoveStoreVariation(businessId);
 
   // Create collection data (chakra)
   const storeCollection = useMemo(
@@ -49,6 +46,7 @@ const TeamVariationField = ({
   // Initialize hook form
   const {
     control,
+    getValues,
     formState: { errors },
   } = useFormContext<CreateProductInputData>();
 
@@ -62,9 +60,17 @@ const TeamVariationField = ({
 
   const removeStoreVariation = async (index: number) => {
     try {
-      await onDelete?.(index);
+      setIsPending(true);
+      const { id, teamId } = getValues(
+        `variations.${variationIndex}.teamVariations.${index}`,
+      ); // review*
+      await deleteRow(id, (id) => trigger({ id, teamId }), "branch quantity");
       remove(index);
-    } catch {} // Error displayed by toaster
+    } catch {
+      // Error displayed by toaster
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -186,7 +192,7 @@ const TeamVariationField = ({
             variant="outline"
             alignSelf={"center"}
             aria-label="Remove branch"
-            disabled={isDeleting || (keepLastRow && fields.length === 1)}
+            disabled={isPending}
             onClick={() => removeStoreVariation(index)}
           >
             <LuTrash2 />

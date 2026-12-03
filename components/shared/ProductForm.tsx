@@ -5,8 +5,6 @@ import { MAX_FILE_SIZE, MAX_FILES } from "@/data/constants";
 import {
   useAddProduct,
   useRemoveProductImages,
-  useRemoveStoreVariation,
-  useRemoveVariation,
   useUpdateProduct,
 } from "@/hooks/product";
 import { useProductCategories } from "@/hooks/productCategory";
@@ -41,6 +39,7 @@ import { useId, useMemo } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import InfiniteScroll from "react-infinite-scroll-component";
 import FormInputGrid from "./FormInputGrid";
+import { FormPendingProvider, useFormPending } from "./FormPendingContext";
 import HeaderText from "./HeaderText";
 import {
   ProductCategoryForm,
@@ -55,18 +54,12 @@ interface Props {
   product?: GetProductOutputData;
 }
 
-const ProductForm = ({ product }: Props) => {
+const ProductField = ({ product }: Props) => {
   const { businessId } = useParams<{ businessId?: string }>();
   const add = useAddProduct(businessId);
   const update = useUpdateProduct(businessId);
-  const removeVariation = useRemoveVariation(businessId);
-  const removeStoreVariation = useRemoveStoreVariation(businessId);
   const removeImages = useRemoveProductImages(businessId);
-  const isDeleting =
-    removeVariation.isMutating ||
-    removeStoreVariation.isMutating ||
-    removeImages.isMutating;
-  const isMutating = add.isMutating || update.isMutating || isDeleting;
+  const { isPending, setIsPending } = useFormPending();
   const categories = useProductCategories(businessId);
   const sizeTypes = useSizeTypes(businessId);
   const { push } = useRouter();
@@ -134,40 +127,10 @@ const ProductForm = ({ product }: Props) => {
       setValue(`variations.${index}.sizeId`, "", { shouldValidate: true }),
     );
 
-  // deleting a variation deletes its store variations too
-  const deleteVariation = async (index: number) => {
-    await deleteRow(
-      getValues(`variations.${index}.id`),
-      (id) => removeVariation.trigger(id),
-      "variation",
-    );
-  };
-
-  const deleteStoreVariation = async (
-    variationIndex: number,
-    index: number,
-  ) => {
-    const variationId = getValues(`variations.${variationIndex}.id`);
-    const teamVariation = getValues(
-      `variations.${variationIndex}.teamVariations.${index}`,
-    );
-    // delete within the saved store, the branch select may have been changed
-    const teamId =
-      product?.variations
-        .find((v) => v.id === variationId)
-        ?.teamVariations.find((tv) => tv.id === teamVariation.id)?.team.id ??
-      teamVariation.teamId;
-
-    await deleteRow(
-      teamVariation.id,
-      (id) => removeStoreVariation.trigger({ id, teamId }),
-      "branch quantity",
-    );
-  };
-
   const removeImage = async (index: number) => {
     const images = getValues("images");
     try {
+      setIsPending(true);
       await deleteRow(
         images[index]?.id,
         (id) => removeImages.trigger([id]),
@@ -178,7 +141,11 @@ const ProductForm = ({ product }: Props) => {
         images.filter((_, i) => i !== index),
         { shouldDirty: true, shouldValidate: true },
       );
-    } catch {} // Error displayed by toaster
+    } catch {
+      // Error displayed by toaster
+    } finally {
+      setIsPending(false);
+    }
   };
 
   const save = (data: CreateProductInputData) =>
@@ -228,6 +195,7 @@ const ProductForm = ({ product }: Props) => {
                   Images <Field.RequiredIndicator />
                 </Field.Label>
                 <UploadDialog
+                  disabled={isPending}
                   maxFiles={MAX_FILES}
                   maxFileSize={MAX_FILE_SIZE}
                   value={field.value.map(({ url }) => url)}
@@ -237,10 +205,6 @@ const ProductForm = ({ product }: Props) => {
                     field.onBlur();
                   }}
                   onRemove={removeImage}
-                  // a saved product keeps at least one image
-                  removeDisabled={
-                    isDeleting || (!!product && field.value.length === 1)
-                  }
                 />
                 <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
               </Field.Root>
@@ -503,10 +467,6 @@ const ProductForm = ({ product }: Props) => {
           <VariationField
             isLoading={sizeTypes.isLoading}
             sizeTypes={parsedSizeTypes.flatData}
-            isDeleting={isDeleting}
-            keepLastRow={!!product}
-            onDeleteVariation={deleteVariation}
-            onDeleteTeamVariation={deleteStoreVariation}
           />
         </Fieldset.Content>
 
@@ -516,8 +476,14 @@ const ProductForm = ({ product }: Props) => {
           onClick={onSubmit}
           variant={"outline"}
           alignSelf={"flex-start"}
-          loading={isSubmitting || isMutating}
-          disabled={!isValid || isSubmitting || isMutating}
+          loading={isSubmitting || add.isMutating || update.isMutating}
+          disabled={
+            !isValid ||
+            isSubmitting ||
+            add.isMutating ||
+            update.isMutating ||
+            isPending
+          }
         >
           {product ? "Update Product" : "Create Product"}
         </Button>
@@ -533,4 +499,10 @@ const ProductForm = ({ product }: Props) => {
   );
 };
 
-export default ProductForm;
+export default function ProductForm({ product }: Props) {
+  return (
+    <FormPendingProvider>
+      <ProductField product={product} />
+    </FormPendingProvider>
+  );
+}

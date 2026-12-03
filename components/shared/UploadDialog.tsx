@@ -34,7 +34,6 @@ interface Props {
   value: string[];
   onUpload: (url: string) => void;
   onRemove?: (index: number) => void;
-  removeDisabled?: boolean;
   disabled?: boolean;
   maxFiles: number;
   maxFileSize: number;
@@ -47,7 +46,6 @@ export const UploadDialog = ({
   maxFileSize,
   onUpload,
   onRemove,
-  removeDisabled,
   value,
   showCarousel = true,
 }: Props) => {
@@ -88,7 +86,7 @@ export const UploadDialog = ({
                         top={1}
                         right={1}
                         aria-label={`Remove file ${index + 1}`}
-                        disabled={disabled || removeDisabled}
+                        disabled={disabled}
                         onClick={() => onRemove(index)}
                       />
                     )}

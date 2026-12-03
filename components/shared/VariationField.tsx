@@ -1,7 +1,9 @@
 "use client";
 
+import { useRemoveVariation } from "@/hooks/product";
 import { CreateProductInputData, emptyVariation } from "@/schema/product";
 import { GetAllSizeTypeOutputData } from "@/schema/sizeType";
+import { deleteRow } from "@/utilities/deleteRow";
 import {
   Box,
   Button,
@@ -20,6 +22,7 @@ import {
   Spinner,
   Text,
 } from "@chakra-ui/react";
+import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import {
   Controller,
@@ -31,27 +34,17 @@ import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
 import FormInputGrid from "./FormInputGrid";
 import TeamVariationField from "./TeamVariationField";
+import { useFormPending } from "./FormPendingContext";
 
 interface Props {
   sizeTypes: GetAllSizeTypeOutputData["data"];
   isLoading: boolean;
-  onDeleteVariation?: (index: number) => Promise<void>;
-  onDeleteTeamVariation?: (
-    variationIndex: number,
-    index: number,
-  ) => Promise<void>;
-  isDeleting?: boolean;
-  keepLastRow?: boolean;
 }
 
-const VariationField = ({
-  sizeTypes,
-  isLoading,
-  onDeleteVariation,
-  onDeleteTeamVariation,
-  isDeleting,
-  keepLastRow,
-}: Props) => {
+const VariationField = ({ sizeTypes, isLoading }: Props) => {
+  const { businessId } = useParams<{ businessId?: string }>();
+  const { trigger } = useRemoveVariation(businessId);
+  const { isPending, setIsPending } = useFormPending();
   // Initialize hook form
   const {
     control,
@@ -92,11 +85,21 @@ const VariationField = ({
     });
   };
 
+  // deleting a variation deletes its store variations too
   const removeVariation = async (index: number) => {
     try {
-      await onDeleteVariation?.(index);
+      setIsPending(true);
+      await deleteRow(
+        getValues(`variations.${index}.id`),
+        (id) => trigger(id),
+        "variation",
+      );
       remove(index);
-    } catch {} // Error displayed by toaster
+    } catch {
+      // Error displayed by toaster
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -121,7 +124,7 @@ const VariationField = ({
               </IconButton>
               <DeleteIconButton
                 aria-label="Remove variation"
-                disabled={isDeleting || (keepLastRow && fields.length === 1)}
+                disabled={isPending}
                 onClick={() => removeVariation(index)}
               >
                 <LuTrash2 />
@@ -277,14 +280,7 @@ const VariationField = ({
             </GridItem>
           </FormInputGrid>
 
-          <TeamVariationField
-            variationIndex={index}
-            isDeleting={isDeleting}
-            keepLastRow={keepLastRow}
-            onDelete={(tvIndex) =>
-              onDeleteTeamVariation?.(index, tvIndex) ?? Promise.resolve()
-            }
-          />
+          <TeamVariationField variationIndex={index} />
         </Fieldset.Content>
       ))}
 
