@@ -24,7 +24,7 @@ import { useMemo } from "react";
 import {
   Controller,
   useFieldArray,
-  UseFormReturn,
+  useFormContext,
   useWatch,
 } from "react-hook-form";
 import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
@@ -33,7 +33,6 @@ import FormInputGrid from "./FormInputGrid";
 import TeamVariationField from "./TeamVariationField";
 
 interface Props {
-  form: UseFormReturn<CreateProductInputData>;
   sizeTypes: GetAllSizeTypeOutputData["data"];
   isLoading: boolean;
   onDeleteVariation?: (index: number) => Promise<void>;
@@ -46,7 +45,6 @@ interface Props {
 }
 
 const VariationField = ({
-  form,
   sizeTypes,
   isLoading,
   onDeleteVariation,
@@ -59,7 +57,8 @@ const VariationField = ({
     control,
     getValues,
     formState: { errors },
-  } = form;
+  } = useFormContext<CreateProductInputData>();
+
   const { fields, append, insert, remove } = useFieldArray({
     control,
     name: "variations",
@@ -279,7 +278,6 @@ const VariationField = ({
           </FormInputGrid>
 
           <TeamVariationField
-            form={form}
             variationIndex={index}
             isDeleting={isDeleting}
             keepLastRow={keepLastRow}

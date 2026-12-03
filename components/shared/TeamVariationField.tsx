@@ -14,12 +14,11 @@ import {
 } from "@chakra-ui/react";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
-import { Controller, useFieldArray, UseFormReturn } from "react-hook-form";
+import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
 
 interface Props {
-  form: UseFormReturn<CreateProductInputData>;
   variationIndex: number;
   onDelete?: (index: number) => Promise<void>;
   isDeleting?: boolean;
@@ -27,7 +26,6 @@ interface Props {
 }
 
 const TeamVariationField = ({
-  form,
   variationIndex,
   onDelete,
   isDeleting,
@@ -52,7 +50,8 @@ const TeamVariationField = ({
   const {
     control,
     formState: { errors },
-  } = form;
+  } = useFormContext<CreateProductInputData>();
+
   const { fields, append, remove } = useFieldArray({
     control,
     name: `variations.${variationIndex}.teamVariations`,
