@@ -33,18 +33,20 @@ import {
 import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
 import FormInputGrid from "./FormInputGrid";
+import { useProductForm } from "./ProductFormContext";
 import TeamVariationField from "./TeamVariationField";
-import { useFormPending } from "./FormPendingContext";
 
 interface Props {
   sizeTypes: GetAllSizeTypeOutputData["data"];
-  isLoading: boolean;
+  isSizeTypeLoading: boolean;
 }
 
-const VariationField = ({ sizeTypes, isLoading }: Props) => {
+const VariationField = ({ sizeTypes, isSizeTypeLoading }: Props) => {
+  // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
   const { trigger } = useRemoveVariation(businessId);
-  const { isPending, setIsPending } = useFormPending();
+  const { isPending, setIsPending, product } = useProductForm();
+
   // Initialize hook form
   const {
     control,
@@ -116,15 +118,18 @@ const VariationField = ({ sizeTypes, isLoading }: Props) => {
           <HStack justify="space-between" mb={4}>
             <Text fontWeight="medium">Variation {index + 1}</Text>
             <ButtonGroup size={"sm"} variant={"outline"}>
+              {/* inserting shifts rows, so block it while a delete is in flight */}
               <IconButton
                 aria-label="Duplicate variation"
+                disabled={isPending}
                 onClick={() => duplicate(index)}
               >
                 <LuCopy />
               </IconButton>
+              {/* a saved product keeps at least one variation */}
               <DeleteIconButton
                 aria-label="Remove variation"
-                disabled={isPending}
+                disabled={isPending || (!!product && fields.length === 1)}
                 onClick={() => removeVariation(index)}
               >
                 <LuTrash2 />
@@ -157,7 +162,7 @@ const VariationField = ({ sizeTypes, isLoading }: Props) => {
                       </Select.Trigger>
                       <Select.IndicatorGroup>
                         <Select.ClearTrigger />
-                        {isLoading ? (
+                        {isSizeTypeLoading ? (
                           <Spinner size="sm" />
                         ) : (
                           <Select.Indicator />
@@ -288,6 +293,7 @@ const VariationField = ({ sizeTypes, isLoading }: Props) => {
         size={"sm"}
         variant={"outline"}
         alignSelf={"flex-start"}
+        disabled={isPending}
         onClick={() => append(emptyVariation)}
       >
         <LuPlus /> Add Variation

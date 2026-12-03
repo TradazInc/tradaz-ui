@@ -16,10 +16,10 @@ import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
-import { DeleteIconButton } from "./DeleteIconButton";
-import { useFormPending } from "./FormPendingContext";
-import { deleteRow } from "@/utilities/deleteRow";
 import { useRemoveStoreVariation } from "@/hooks/product";
+import { deleteRow } from "@/utilities/deleteRow";
+import { DeleteIconButton } from "./DeleteIconButton";
+import { useProductForm } from "./ProductFormContext";
 
 interface Props {
   variationIndex: number;
@@ -29,7 +29,7 @@ const TeamVariationField = ({ variationIndex }: Props) => {
   // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
   const { data, isLoading, error, mutate } = useStores(businessId);
-  const { isPending, setIsPending } = useFormPending();
+  const { isPending, setIsPending, product } = useProductForm();
   const { trigger } = useRemoveStoreVariation(businessId);
 
   // Create collection data (chakra)
@@ -61,10 +61,23 @@ const TeamVariationField = ({ variationIndex }: Props) => {
   const removeStoreVariation = async (index: number) => {
     try {
       setIsPending(true);
-      const { id, teamId } = getValues(
+      const variationId = getValues(`variations.${variationIndex}.id`);
+      const teamVariations = getValues(
         `variations.${variationIndex}.teamVariations.${index}`,
-      ); // review*
-      await deleteRow(id, (id) => trigger({ id, teamId }), "branch quantity");
+      );
+
+      // delete within the saved branch, the branch select may have been changed
+      const teamId =
+        product?.variations
+          .find((v) => v.id === variationId)
+          ?.teamVariations.find((tv) => tv.id === teamVariations.id)?.team.id ??
+        teamVariations.teamId;
+
+      await deleteRow(
+        teamVariations.id,
+        (id) => trigger({ id, teamId }),
+        "branch quantity",
+      );
       remove(index);
     } catch {
       // Error displayed by toaster
@@ -192,7 +205,8 @@ const TeamVariationField = ({ variationIndex }: Props) => {
             variant="outline"
             alignSelf={"center"}
             aria-label="Remove branch"
-            disabled={isPending}
+            // a saved product keeps at least one branch per variation
+            disabled={isPending || (!!product && fields.length === 1)}
             onClick={() => removeStoreVariation(index)}
           >
             <LuTrash2 />
@@ -204,6 +218,7 @@ const TeamVariationField = ({ variationIndex }: Props) => {
         size={"sm"}
         variant={"outline"}
         alignSelf={"flex-start"}
+        disabled={isPending}
         onClick={() => append(emptyTeamVariation)}
       >
         <LuPlus /> Add Branch

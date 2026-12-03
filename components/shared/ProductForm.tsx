@@ -39,12 +39,12 @@ import { useId, useMemo } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import InfiniteScroll from "react-infinite-scroll-component";
 import FormInputGrid from "./FormInputGrid";
-import { FormPendingProvider, useFormPending } from "./FormPendingContext";
 import HeaderText from "./HeaderText";
 import {
   ProductCategoryForm,
   ProductCategoryFormViewport,
 } from "./ProductCategoryForm";
+import { ProductFormProvider, useProductForm } from "./ProductFormContext";
 import { ProductSizeForm, ProductSizeFormViewport } from "./ProductSizeForm";
 import TotalQuantityStat from "./TotalQuantityStat";
 import { UploadDialog } from "./UploadDialog";
@@ -54,12 +54,13 @@ interface Props {
   product?: GetProductOutputData;
 }
 
-const ProductField = ({ product }: Props) => {
+const ProductField = () => {
+  // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
-  const add = useAddProduct(businessId);
-  const update = useUpdateProduct(businessId);
+  const addProduct = useAddProduct(businessId);
+  const updateProduct = useUpdateProduct(businessId);
   const removeImages = useRemoveProductImages(businessId);
-  const { isPending, setIsPending } = useFormPending();
+  const { isPending, setIsPending, product } = useProductForm();
   const categories = useProductCategories(businessId);
   const sizeTypes = useSizeTypes(businessId);
   const { push } = useRouter();
@@ -118,7 +119,7 @@ const ProductField = ({ product }: Props) => {
     setValue,
     getValues,
     handleSubmit,
-    formState: { errors, isSubmitting, isValid },
+    formState: { errors, isValid },
   } = form;
 
   // Clear sizes when size type changes
@@ -149,25 +150,32 @@ const ProductField = ({ product }: Props) => {
   };
 
   const save = (data: CreateProductInputData) =>
-    product ? update.trigger({ id: product.id, data }) : add.trigger(data);
+    product
+      ? updateProduct.trigger({ id: product.id, data })
+      : addProduct.trigger(data);
 
   const onSubmit = handleSubmit(async (productData) => {
-    const promise = toaster.promise(save(productData), {
-      loading: {
-        title: product ? "Updating product..." : "Creating product...",
-        description: "Please wait",
-      },
-      success: (result) => ({
-        title: product ? "Update successful" : "Creation successful",
-        description: `${result.name} product has been ${product ? "updated" : "created"}`,
-      }),
-      error: errorToastOptions,
-    });
-    if (!promise) return;
+    setIsPending(true);
     try {
+      const promise = toaster.promise(save(productData), {
+        loading: {
+          title: product ? "Updating product..." : "Creating product...",
+          description: "Please wait",
+        },
+        success: (result) => ({
+          title: product ? "Update successful" : "Creation successful",
+          description: `${result.name} product has been ${product ? "updated" : "created"}`,
+        }),
+        error: errorToastOptions,
+      });
+      if (!promise) return;
       const result = await promise.unwrap();
       push(`${computePath(businessId)}/products/${result.id}`);
-    } catch {} // Error displayed by toaster
+    } catch {
+      // Error displayed by toaster
+    } finally {
+      setIsPending(false);
+    }
   });
 
   return (
@@ -200,11 +208,11 @@ const ProductField = ({ product }: Props) => {
                   maxFileSize={MAX_FILE_SIZE}
                   value={field.value.map(({ url }) => url)}
                   onUpload={(url) => {
-                    // Read the live form state so earlier uploads are kept
-                    field.onChange([...getValues("images"), { url }]);
+                    field.onChange([...getValues("images"), { url }]); // merge existing image data
                     field.onBlur();
                   }}
                   onRemove={removeImage}
+                  removeDisabled={!!product && field.value.length === 1}
                 />
                 <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
               </Field.Root>
@@ -465,8 +473,8 @@ const ProductField = ({ product }: Props) => {
           </FormInputGrid>
 
           <VariationField
-            isLoading={sizeTypes.isLoading}
             sizeTypes={parsedSizeTypes.flatData}
+            isSizeTypeLoading={sizeTypes.isLoading}
           />
         </Fieldset.Content>
 
@@ -476,14 +484,8 @@ const ProductField = ({ product }: Props) => {
           onClick={onSubmit}
           variant={"outline"}
           alignSelf={"flex-start"}
-          loading={isSubmitting || add.isMutating || update.isMutating}
-          disabled={
-            !isValid ||
-            isSubmitting ||
-            add.isMutating ||
-            update.isMutating ||
-            isPending
-          }
+          loading={addProduct.isMutating || updateProduct.isMutating}
+          disabled={!isValid || isPending}
         >
           {product ? "Update Product" : "Create Product"}
         </Button>
@@ -501,8 +503,8 @@ const ProductField = ({ product }: Props) => {
 
 export default function ProductForm({ product }: Props) {
   return (
-    <FormPendingProvider>
-      <ProductField product={product} />
-    </FormPendingProvider>
+    <ProductFormProvider product={product}>
+      <ProductField />
+    </ProductFormProvider>
   );
 }
