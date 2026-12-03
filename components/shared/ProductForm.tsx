@@ -57,8 +57,8 @@ interface Props {
 const ProductField = () => {
   // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
-  const addProduct = useAddProduct(businessId);
-  const updateProduct = useUpdateProduct(businessId);
+  const add = useAddProduct(businessId);
+  const update = useUpdateProduct(businessId);
   const removeImages = useRemoveProductImages(businessId);
   const { isPending, setIsPending, product } = useProductForm();
   const categories = useProductCategories(businessId);
@@ -150,9 +150,7 @@ const ProductField = () => {
   };
 
   const save = (data: CreateProductInputData) =>
-    product
-      ? updateProduct.trigger({ id: product.id, data })
-      : addProduct.trigger(data);
+    product ? update.trigger({ id: product.id, data }) : add.trigger(data);
 
   const onSubmit = handleSubmit(async (productData) => {
     setIsPending(true);
@@ -484,7 +482,7 @@ const ProductField = () => {
           onClick={onSubmit}
           variant={"outline"}
           alignSelf={"flex-start"}
-          loading={addProduct.isMutating || updateProduct.isMutating}
+          loading={add.isMutating || update.isMutating}
           disabled={!isValid || isPending}
         >
           {product ? "Update Product" : "Create Product"}
