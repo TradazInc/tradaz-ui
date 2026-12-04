@@ -30,6 +30,7 @@ import { Controller, useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
+import { FormFieldset } from "./FormFieldset";
 
 interface Props {
   pointsConfig?: GetPointsConfigOutputData;
@@ -88,17 +89,9 @@ export const pointsConfigDialog = createOverlay<Props>(
           <Dialog.Positioner>
             <Dialog.Content>
               <Dialog.Body>
-                <Fieldset.Root
-                  w={"full"}
-                  size={"lg"}
-                  mx={"auto"}
-                  px={{ base: 4, md: 0 }}
-                  maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-                >
+                <FormFieldset>
                   <Stack>
-                    <Fieldset.Legend>
-                      Loyalty Points Configuration
-                    </Fieldset.Legend>
+                    <Fieldset.Legend>Loyalty Points Configuration</Fieldset.Legend>
                     <Fieldset.HelperText>
                       Please provide the loyalty points configurations below.
                     </Fieldset.HelperText>
@@ -222,7 +215,7 @@ export const pointsConfigDialog = createOverlay<Props>(
                   >
                     {pointsConfig ? "Update" : "Submit"}
                   </Button>
-                </Fieldset.Root>
+                </FormFieldset>
               </Dialog.Body>
             </Dialog.Content>
           </Dialog.Positioner>

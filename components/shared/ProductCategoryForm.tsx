@@ -20,6 +20,7 @@ import { useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import FormButton from "./FormButton";
+import { FormFieldset } from "./FormFieldset";
 
 export const productCategoryDialog = createOverlay((props) => {
   const { businessId } = useParams<{ businessId?: string }>();
@@ -57,13 +58,7 @@ export const productCategoryDialog = createOverlay((props) => {
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Body>
-              <Fieldset.Root
-                w={"full"}
-                size={"lg"}
-                mx={"auto"}
-                px={{ base: 4, md: 0 }}
-                maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-              >
+              <FormFieldset>
                 <Stack>
                   <Fieldset.Legend>Product Category details</Fieldset.Legend>
                   <Fieldset.HelperText>
@@ -93,7 +88,7 @@ export const productCategoryDialog = createOverlay((props) => {
                 >
                   Submit
                 </Button>
-              </Fieldset.Root>
+              </FormFieldset>
             </Dialog.Body>
           </Dialog.Content>
         </Dialog.Positioner>

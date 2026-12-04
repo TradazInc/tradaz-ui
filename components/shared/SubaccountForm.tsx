@@ -35,6 +35,7 @@ import { LuPlus } from "react-icons/lu";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
+import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
 
 interface Props {
@@ -142,13 +143,7 @@ export const subaccountDialog = createOverlay<Props>(
           <Dialog.Positioner>
             <Dialog.Content>
               <Dialog.Body>
-                <Fieldset.Root
-                  w={"full"}
-                  size={"lg"}
-                  mx={"auto"}
-                  px={{ base: 4, md: 0 }}
-                  maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-                >
+                <FormFieldset>
                   <Stack>
                     <Fieldset.Legend>Subaccounts</Fieldset.Legend>
                     <Fieldset.HelperText>
@@ -384,7 +379,7 @@ export const subaccountDialog = createOverlay<Props>(
                   >
                     {subaccount ? "Update" : "Submit"}
                   </Button>
-                </Fieldset.Root>
+                </FormFieldset>
               </Dialog.Body>
             </Dialog.Content>
           </Dialog.Positioner>

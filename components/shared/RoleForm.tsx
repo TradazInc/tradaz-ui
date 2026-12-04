@@ -26,6 +26,7 @@ import { Controller, useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
+import { FormFieldset } from "./FormFieldset";
 import { PermissionPicker } from "./PermissionPicker";
 import { orgStatements } from "@/lib/organizationAc";
 
@@ -81,13 +82,7 @@ export const roleDialog = createOverlay<Props>(({ role, ...props }) => {
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Body>
-              <Fieldset.Root
-                w={"full"}
-                size={"lg"}
-                mx={"auto"}
-                px={{ base: 4, md: 0 }}
-                maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-              >
+              <FormFieldset>
                 <Stack>
                   <Fieldset.Legend>Roles</Fieldset.Legend>
                   <Fieldset.HelperText>
@@ -152,7 +147,7 @@ export const roleDialog = createOverlay<Props>(({ role, ...props }) => {
                 >
                   {role ? "Update" : "Submit"}
                 </Button>
-              </Fieldset.Root>
+              </FormFieldset>
             </Dialog.Body>
           </Dialog.Content>
         </Dialog.Positioner>

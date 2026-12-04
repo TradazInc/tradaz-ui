@@ -38,6 +38,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useId, useMemo } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
 import HeaderText from "./HeaderText";
 import {
@@ -178,12 +179,7 @@ const ProductField = () => {
 
   return (
     <FormProvider {...form}>
-      <Fieldset.Root
-        w={"full"}
-        size={"lg"}
-        mx={"auto"}
-        maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-      >
+      <FormFieldset px={0}>
         <Fieldset.Legend asChild>
           <HeaderText>Product details</HeaderText>
         </Fieldset.Legend>
@@ -494,7 +490,7 @@ const ProductField = () => {
 
         <ProductCategoryFormViewport />
         <ProductSizeFormViewport />
-      </Fieldset.Root>
+      </FormFieldset>
     </FormProvider>
   );
 };

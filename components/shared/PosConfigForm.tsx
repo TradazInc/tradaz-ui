@@ -37,6 +37,7 @@ import { LuPlus } from "react-icons/lu";
 import { z } from "zod";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
+import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
 import {
   MoniepointCredentialFields,
@@ -70,8 +71,6 @@ export const posConfigDialog = createOverlay<Props>(
     const isMutating =
       add.isMutating || update.isMutating || removeTerminal.isMutating;
 
-    // editing allows no gateway, which keeps the saved gateway and credentials;
-    // create validates the same form values but requires a gateway
     const schema: z.ZodType<PosConfigFormData, PosConfigFormData> = posConfig
       ? UpdatePosConfigInputSchema
       : CreatePosConfigInputSchema;
@@ -143,19 +142,11 @@ export const posConfigDialog = createOverlay<Props>(
           <Dialog.Positioner>
             <Dialog.Content>
               <Dialog.Body>
-                <Fieldset.Root
-                  w={"full"}
-                  size={"lg"}
-                  mx={"auto"}
-                  px={{ base: 4, md: 0 }}
-                  maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-                >
+                <FormFieldset>
                   <Stack>
                     <Fieldset.Legend>Pos config details</Fieldset.Legend>
                     <Fieldset.HelperText>
-                      {posConfig
-                        ? "Select a gateway only to replace the saved credentials."
-                        : "Please provide the pos config details below."}
+                      {posConfig ? "Select a gateway only to replace the saved credentials." : "Please provide the pos config details below."}
                     </Fieldset.HelperText>
                   </Stack>
 
@@ -176,12 +167,13 @@ export const posConfigDialog = createOverlay<Props>(
                               disabled={field.disabled}
                               value={field.value ? [field.value] : []}
                               onValueChange={({ value }) => {
-                                const next = value[0] as PosGateway | undefined;
-                                field.onChange(next);
-                                // the new gateway starts with blank credentials
-                                if (next)
+                                // set selected gateway
+                                const gateway = value[0] as PosGateway;
+                                field.onChange(gateway);
+                                // clear gateway credentials (value and errors)
+                                if (gateway)
                                   setValue("credentials", {
-                                    ...emptyCredentials[next],
+                                    ...emptyCredentials[gateway],
                                   });
                                 clearErrors("credentials");
                                 field.onBlur();
@@ -250,7 +242,6 @@ export const posConfigDialog = createOverlay<Props>(
                   <TerminalFields
                     lens={lens.focus("terminalConfigs")}
                     error={errors.terminalConfigs?.root?.message}
-                    // a saved pos config keeps at least one terminal
                     keepOne={!!posConfig}
                     isRemoving={removeTerminal.isMutating}
                     onRemove={removeTerminalRow}
@@ -265,7 +256,7 @@ export const posConfigDialog = createOverlay<Props>(
                   >
                     {posConfig ? "Update" : "Submit"}
                   </Button>
-                </Fieldset.Root>
+                </FormFieldset>
               </Dialog.Body>
             </Dialog.Content>
           </Dialog.Positioner>

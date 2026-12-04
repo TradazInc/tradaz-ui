@@ -30,6 +30,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
 import HeaderText from "./HeaderText";
 import { UploadDialog } from "./UploadDialog";
@@ -92,13 +93,7 @@ const RevenueForm = ({ revenue }: Props) => {
   });
 
   return (
-    <Fieldset.Root
-      w={"full"}
-      size={"lg"}
-      mx={"auto"}
-      px={{ base: 4, md: 0 }}
-      maxW={{ base: "full", md: "2xl", xl: "4xl" }}
-    >
+    <FormFieldset>
       <Stack>
         <Fieldset.Legend asChild>
           <HeaderText>Revenue</HeaderText>
@@ -286,7 +281,7 @@ const RevenueForm = ({ revenue }: Props) => {
       >
         {revenue ? "Update" : "Submit"}
       </Button>
-    </Fieldset.Root>
+    </FormFieldset>
   );
 };
 
