@@ -2,13 +2,16 @@ import { z } from "zod";
 import { Gateway } from "./enums";
 
 // Gateway Credentials
-const MoniepointPosCredentialsSchema = z.object({
+export const MoniepointPosCredentialsSchema = z.object({
   apiKey: z
     .string({ error: "api key is required" })
     .min(1, { error: "api key is required" }),
 });
+export type MoniepointPosCredentialsData = z.input<
+  typeof MoniepointPosCredentialsSchema
+>;
 
-const OpayPosCredentialsSchema = z.object({
+export const OpayPosCredentialsSchema = z.object({
   apiKey: z
     .string({ error: "client auth key is required" })
     .min(1, { error: "client auth key is required" }),
@@ -26,17 +29,17 @@ const OpayPosCredentialsSchema = z.object({
     .string({ error: "gateway public key is required" })
     .min(1, { error: "gateway public key is required" }),
 });
+export type OpayPosCredentialsData = z.input<typeof OpayPosCredentialsSchema>;
 
-// Map Gateway to Schema
-export const PosCredentialsSchemaMap: Partial<Record<Gateway, z.ZodObject>> = {
-  [Gateway.opay]: OpayPosCredentialsSchema,
-  [Gateway.moniepoint]: MoniepointPosCredentialsSchema,
+export type PosGateway = Gateway.opay | Gateway.moniepoint;
+
+export const emptyCredentials = {
+  [Gateway.opay]: {
+    apiKey: "",
+    headMerchantId: "",
+    subSceneEnum: "",
+    merchantPrivateKey: "",
+    gatewayPublicKey: "",
+  } satisfies OpayPosCredentialsData,
+  [Gateway.moniepoint]: { apiKey: "" } satisfies MoniepointPosCredentialsData,
 };
-
-// Merge Gatway Schemas
-export const PosCredentialsSchema = z
-  .object({})
-  .extend(MoniepointPosCredentialsSchema.shape)
-  .extend(OpayPosCredentialsSchema.shape)
-  .partial();
-export type PosCredentialsData = z.infer<typeof PosCredentialsSchema>;

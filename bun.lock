@@ -10,6 +10,7 @@
         "@chakra-ui/react": "^3.36.0",
         "@emotion/cache": "11.14.0",
         "@emotion/react": "^11.14.0",
+        "@hookform/lenses": "^0.10.0",
         "@hookform/resolvers": "^5.4.0",
         "@puckeditor/core": "^0.24.1",
         "better-auth": "1.6.34",
@@ -180,6 +181,8 @@
     "@floating-ui/react-dom": ["@floating-ui/react-dom@2.1.9", "", { "dependencies": { "@floating-ui/dom": "^1.8.0" }, "peerDependencies": { "react": ">=16.8.0", "react-dom": ">=16.8.0" } }, "sha512-JDjEFGCpImxDCA7JJKviA0M9+RtmJdj0m/NVU5IMgBK+AmZouAQQ7/+2GLH0GXXY0YMw9oXPB8hKdbPYg5QLYg=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.11", "", {}, "sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg=="],
+
+    "@hookform/lenses": ["@hookform/lenses@0.10.0", "", { "peerDependencies": { "react": "^16.8.0 || ^17 || ^18 || ^19", "react-hook-form": "^7.55.0" } }, "sha512-7kctnV90o5kioghu9Lzae/x37kB+7cmLpblJmxNd1zsgSVDAqJAG7YOfhzZtDwGViq7Cf218XvNthK8c3xYPjQ=="],
 
     "@hookform/resolvers": ["@hookform/resolvers@5.4.0", "", { "dependencies": { "@standard-schema/utils": "^0.3.0" }, "peerDependencies": { "react-hook-form": "^7.55.0" } }, "sha512-EIsqr/t/qbinPIhGjMdtvutIN1Kk4uwbROE9/UQ93CAVGR7GkA7Y92+fX80OzXi/OB67jVFYwKGO1WzkxmkFZw=="],
 
