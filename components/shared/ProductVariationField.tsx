@@ -34,7 +34,7 @@ import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
 import FormInputGrid from "./FormInputGrid";
 import { useProductForm } from "./ProductFormContext";
-import TeamVariationField from "./TeamVariationField";
+import TeamVariationField from "./ProductTeamVariationField";
 
 interface Props {
   sizeTypes: GetAllSizeTypeOutputData["data"];
