@@ -1,9 +1,6 @@
+import { StringKeys } from "@/types/stringKeys";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
-
-type StringKeys<T> = {
-  [K in keyof T]: T[K] extends string ? K : never;
-}[keyof T];
 
 export const useClientSearch = <T>(
   items: T[] | undefined,

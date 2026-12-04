@@ -26,7 +26,11 @@ export default async function page({ params }: Props) {
         <Spacer />
       </PageItemContainer>
 
-      <MemberTable initialMembers={members} businessId={businessId} />
+      <MemberTable
+        initialMembers={members}
+        businessId={businessId}
+        filterValue={"partner"}
+      />
     </PageContainer>
   );
 }

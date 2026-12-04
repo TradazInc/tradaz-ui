@@ -1,6 +1,7 @@
 import { MEMBER_KEY } from "@/data/cacheKeys";
 import { authClient, authConfig } from "@/lib/authClient";
 import {
+  FilterValueData,
   GetAllMembersOutputData,
   GetAllMembersQuerySchema,
 } from "@/schema/member";
@@ -12,10 +13,15 @@ import useSWRInfinite, {
 } from "swr/infinite";
 import useSWRMutation from "swr/mutation";
 import { useSearchQuery } from "./searchQuery";
+import { StringKeys } from "@/types/stringKeys";
 
 export const useMembers = (
   organizationId: string | undefined,
   config?: SWRInfiniteConfiguration<GetAllMembersOutputData, Error>,
+  queryConfig?: {
+    filterField?: StringKeys<GetAllMembersOutputData["data"][number]>;
+    filterValue?: FilterValueData;
+  },
 ) => {
   const query = useSearchQuery(GetAllMembersQuerySchema);
 
@@ -25,6 +31,7 @@ export const useMembers = (
       const res = await authClient.organization.listMembers({
         query: {
           ...query,
+          ...queryConfig,
           limit: query.pageSize,
           offset: query.page * query.pageSize,
         },

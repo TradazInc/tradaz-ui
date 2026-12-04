@@ -3,7 +3,7 @@
 import EmptyPage from "@/components/shared/EmptyPage";
 import { toaster } from "@/components/ui/toaster";
 import { useMembers, useRemoveMember } from "@/hooks/member";
-import { GetAllMembersOutputData } from "@/schema/member";
+import { FilterValueData, GetAllMembersOutputData } from "@/schema/member";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import { parseIndexData } from "@/utilities/parsePageData";
 import {
@@ -19,16 +19,26 @@ import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { DeleteIconButton } from "./DeleteIconButton";
 import { EditIconButton } from "./EditIconButton";
+import { StringKeys } from "@/types/stringKeys";
 
 interface Props {
   initialMembers: Promise<GetAllMembersOutputData[]>;
   businessId: string | undefined;
+  filterField?: StringKeys<GetAllMembersOutputData["data"][number]>;
+  filterValue?: FilterValueData;
 }
 
-const MemberTable = ({ businessId, initialMembers }: Props) => {
-  const { data, error, mutate, setSize, size } = useMembers(businessId, {
-    fallbackData: initialMembers,
-  });
+const MemberTable = ({
+  businessId,
+  initialMembers,
+  filterField,
+  filterValue,
+}: Props) => {
+  const { data, error, mutate, setSize, size } = useMembers(
+    businessId,
+    { fallbackData: initialMembers },
+    { filterField, filterValue },
+  );
   const { flatData: members, hasMore } = useMemo(
     () => parseIndexData(data),
     [data],

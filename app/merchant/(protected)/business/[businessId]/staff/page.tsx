@@ -1,4 +1,3 @@
-import { InvitationForm } from "@/components/shared/InvitationForm";
 import MemberTable from "@/components/shared/MemberTable";
 import { PageContainer } from "@/components/shared/PageContainer";
 import PageHeader from "@/components/shared/PageHeader";
@@ -27,7 +26,11 @@ export default async function page({ params }: Props) {
         <Spacer />
       </PageItemContainer>
 
-      <MemberTable initialMembers={members} businessId={businessId} />
+      <MemberTable
+        initialMembers={members}
+        businessId={businessId}
+        filterValue={"staff"}
+      />
     </PageContainer>
   );
 }
