@@ -1,3 +1,5 @@
+"use client";
+
 import { CreateProductInputData } from "@/schema/product";
 import { FormatNumber, Stat, StatRootProps } from "@chakra-ui/react";
 import { Control, useWatch } from "react-hook-form";
