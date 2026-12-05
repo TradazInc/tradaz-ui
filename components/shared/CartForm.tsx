@@ -188,7 +188,7 @@ const CartForm = ({ initialCart, businessId, storeId, cartId }: Props) => {
       if (!promise) return;
       try {
         await promise.unwrap();
-        push(`${computePath(businessId)}/sales-record`);
+        push(`${computePath(businessId)}/sales`);
       } catch {} // Error displayed by toaster
     } else {
       toaster.error({

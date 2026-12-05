@@ -3,21 +3,17 @@ import React from "react";
 import { AiOutlineAccountBook } from "react-icons/ai";
 import { BsCashCoin } from "react-icons/bs";
 import { CgWebsite } from "react-icons/cg";
+import { FaMoneyBillTrendUp } from "react-icons/fa6";
 import {
-  LuCalculator,
   LuCheck,
   LuFileText,
-  LuHandshake,
   LuHeart,
-  LuImage,
   LuLandmark,
-  LuLayoutGrid,
   LuList,
   LuMail,
   LuMegaphone,
   LuMessageSquare,
   LuPackage,
-  LuPlus,
   LuRefreshCw,
   LuRuler,
   LuScale,
@@ -138,21 +134,15 @@ export const businessItems: SideMenuItem[] = [
     icon: <LuShoppingBag />,
     children: [
       {
-        label: "Add Product",
-        icon: <LuPlus />,
-        path: "/products/new",
-        permission: { products: ["create"] },
-      },
-      {
-        label: "Inventory",
+        label: "Products",
         icon: <LuPackage />,
         path: "/products",
         permission: { products: ["read"] },
       },
       {
-        label: "Vendor Inventory",
+        label: "Vendor Products",
         icon: <LuStore />,
-        path: "/vendor-inventory",
+        path: "/vendor-products",
         permission: { organization: ["update"] },
       },
       {
@@ -198,9 +188,9 @@ export const businessItems: SideMenuItem[] = [
     icon: <LuLandmark />,
     children: [
       {
-        label: "Sales Record",
+        label: "Sales",
         icon: <LuFileText />,
-        path: "/sales-record",
+        path: "/sales",
         permission: { orders: ["read"] },
       },
       {
@@ -209,12 +199,12 @@ export const businessItems: SideMenuItem[] = [
         path: "/vendor-sales",
         permission: { vendors: ["read"] },
       },
-      // {
-      //   label: "Partner Sales",
-      //   icon: <LuHandshake />,
-      //   path: "/partner-sales",
-      //   permission: { organization: ["update"] },
-      // },
+      {
+        label: "Accounting",
+        icon: <FaMoneyBillTrendUp />,
+        path: "/accounting",
+        permission: { organization: ["update"] },
+      },
       {
         label: "Revenue",
         icon: <LuTrendingUp />,
@@ -228,22 +218,10 @@ export const businessItems: SideMenuItem[] = [
         permission: { expense: ["read"] },
       },
       {
-        label: "Staff Payroll",
+        label: "Payroll",
         icon: <LuWallet />,
         path: "/payroll",
         permission: { organization: ["update"] },
-      },
-      {
-        label: "Tax Calculations",
-        icon: <LuCalculator />,
-        path: "/taxes",
-        permission: { organization: ["update"] },
-      },
-      {
-        label: "Subaccounts",
-        icon: <AiOutlineAccountBook />,
-        path: "/subaccounts",
-        permission: { subaccounts: ["read"] },
       },
     ],
   },
@@ -305,9 +283,6 @@ export const businessItems: SideMenuItem[] = [
         path: "/vouchers",
         permission: { organization: ["update"] },
       },
-      // { label: "Promo Banners", icon: <LuImage />, path: "/banners" },
-      // { label: "Hero Banner", icon: <LuImage />, path: "/hero-banner" },
-      // { label: "Pop-up Modals", icon: <LuLayoutGrid />, path: "/pop-ups" },
     ],
   },
   {
@@ -315,16 +290,22 @@ export const businessItems: SideMenuItem[] = [
     icon: <LuSettings />,
     children: [
       {
-        label: "Storefront Themes",
-        icon: <CgWebsite />,
-        path: "/storefront",
-        permission: { uiConfig: ["upsert"] },
+        label: "Subaccounts",
+        icon: <AiOutlineAccountBook />,
+        path: "/subaccounts",
+        permission: { subaccounts: ["read"] },
       },
       {
         label: "Logistics & Shipping",
         icon: <LuTruck />,
         path: "/shipping",
         permission: { shippingConfigs: ["read"] },
+      },
+      {
+        label: "Storefront",
+        icon: <CgWebsite />,
+        path: "/storefront",
+        permission: { uiConfig: ["upsert"] },
       },
       {
         label: "Roles & Permissions",
@@ -367,9 +348,9 @@ export const storeItems: SideMenuItem[] = [
     icon: <LuLandmark />,
     children: [
       {
-        label: "Sales Record",
+        label: "Sales",
         icon: <LuFileText />,
-        path: "/sales-record",
+        path: "/sales",
         permission: { orders: ["read"] },
       },
       {
@@ -383,18 +364,6 @@ export const storeItems: SideMenuItem[] = [
         icon: <LuTrendingDown />,
         path: "/expenses",
         permission: { expense: ["read"] },
-      },
-      {
-        label: "Staff Payroll",
-        icon: <LuWallet />,
-        path: "/payroll",
-        permission: { organization: ["update"] },
-      },
-      {
-        label: "Tax Breakdown",
-        icon: <LuCalculator />,
-        path: "/taxes",
-        permission: { organization: ["update"] },
       },
     ],
   },
