@@ -1,15 +1,12 @@
 import { PAGE_SIZE } from "@/data/constants";
-import { authClient, authConfig } from "@/lib/authClient";
-import { GetAllMembersOutputData } from "@/schema/member";
+import { apiClient, apiConfig } from "@/lib/apiClient";
+import { GetAllMemberQueryData } from "@/schema/member";
+import { scopeHeaders } from "@/utilities/scopeHeaders";
 
-export async function getMembers(organizationId?: string) {
-  const data = await authClient.organization.listMembers({
-    query: { limit: PAGE_SIZE, organizationId },
-    fetchOptions: authConfig,
+export async function getMembers(query: GetAllMemberQueryData = {}) {
+  return apiClient("@get/api/members", {
+    query: { pageSize: PAGE_SIZE, ...query },
+    headers: scopeHeaders(query.organizationId),
+    ...apiConfig,
   });
-
-  return {
-    data: data.members,
-    meta: { count: data.total },
-  } satisfies GetAllMembersOutputData;
 }

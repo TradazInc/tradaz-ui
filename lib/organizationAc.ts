@@ -4,6 +4,8 @@ import { defaultStatements } from "better-auth/plugins/organization/access";
 /* Organization-level Resources */
 const organizationStatement = {
   ...defaultStatements,
+  member: [...defaultStatements.member, "read"],
+
   // Product related
   products: ["create", "read", "update", "update-status", "delete"],
   productCategories: ["create", "delete"],
@@ -45,6 +47,7 @@ export const manager = orgAc.newRole({
 
 export const staff = orgAc.newRole({
   ac: ["read"],
+  member: ["read"],
   cart: ["create", "read", "update", "delete"],
   checkout: ["pos"],
   products: ["read"],

@@ -174,29 +174,16 @@ export const businessItems: SideMenuItem[] = [
     icon: <LuUsers />,
     children: [
       {
-        label: "Customers",
+        label: "Members",
         icon: <LuUsers />,
-        path: "/customers",
-        permission: { member: ["update"] },
+        path: "/members",
+        permission: { member: ["read"] },
       },
       {
-        label: "Customer Reviews",
+        label: "Reviews",
         icon: <LuStar />,
         path: "/reviews",
         permission: { organization: ["update"] },
-      },
-      {
-        label: "Vendors",
-        icon: <LuStore />,
-        path: "/vendors",
-        permission: { member: ["update"] },
-      },
-      // { label: "Partners", icon: <LuHandshake />, path: "/partners" },
-      {
-        label: "Staff Members",
-        icon: <LuUser />,
-        path: "/staff",
-        permission: { member: ["update"] },
       },
       {
         label: "Invitations",
@@ -222,12 +209,12 @@ export const businessItems: SideMenuItem[] = [
         path: "/vendor-sales",
         permission: { vendors: ["read"] },
       },
-      {
-        label: "Partner Sales",
-        icon: <LuHandshake />,
-        path: "/partner-sales",
-        permission: { organization: ["update"] },
-      },
+      // {
+      //   label: "Partner Sales",
+      //   icon: <LuHandshake />,
+      //   path: "/partner-sales",
+      //   permission: { organization: ["update"] },
+      // },
       {
         label: "Revenue",
         icon: <LuTrendingUp />,
@@ -402,12 +389,6 @@ export const storeItems: SideMenuItem[] = [
         icon: <LuWallet />,
         path: "/payroll",
         permission: { organization: ["update"] },
-      },
-      {
-        label: "Staff Members",
-        icon: <LuUserPlus />,
-        path: "/staff",
-        permission: { member: ["update"] },
       },
       {
         label: "Tax Breakdown",

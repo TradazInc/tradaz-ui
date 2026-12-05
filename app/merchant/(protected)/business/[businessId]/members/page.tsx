@@ -1,3 +1,4 @@
+import MemberRoleSelector from "@/components/shared/MemberRoleSelector";
 import MemberTable from "@/components/shared/MemberTable";
 import { PageContainer } from "@/components/shared/PageContainer";
 import PageHeader from "@/components/shared/PageHeader";
@@ -13,24 +14,29 @@ interface Props {
 
 export default async function page({ params }: Props) {
   const { businessId } = await params;
-  const members = getMembers(businessId).then((d) => [d]);
+  const members = getMembers({ organizationId: businessId }).then((d) => [d]);
 
   return (
     <PageContainer>
-      <PageHeader>Partners</PageHeader>
+      <PageHeader>Members</PageHeader>
 
       <PageItemContainer>
         <Suspense>
-          <Search placeholder={"Search for a partner"} searchField={"search"} />
+          <Search
+            placeholder={"Search by name or email"}
+            searchField={"search"}
+          />
         </Suspense>
         <Spacer />
+        <Suspense>
+          <MemberRoleSelector
+            businessId={businessId}
+            placeholder={"All roles"}
+          />
+        </Suspense>
       </PageItemContainer>
 
-      <MemberTable
-        initialMembers={members}
-        businessId={businessId}
-        filterValue={"partner"}
-      />
+      <MemberTable initialMembers={members} businessId={businessId} />
     </PageContainer>
   );
 }

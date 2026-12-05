@@ -69,6 +69,10 @@ import {
 } from "@/schema/finance";
 import { GetUploadSignatureOutputSchema } from "@/schema/media";
 import {
+  GetAllMemberOutputSchema,
+  GetAllMemberQuerySchema,
+} from "@/schema/member";
+import {
   GetAllOrderOutputSchema,
   GetAllOrderQuerySchema,
   GetOrderOutputSchema,
@@ -258,6 +262,12 @@ export const schema = createSchema(
     // Media
     "@post/api/media/upload-signature": {
       output: GetUploadSignatureOutputSchema,
+    },
+
+    // Members
+    "@get/api/members": {
+      query: GetAllMemberQuerySchema.optional(),
+      output: GetAllMemberOutputSchema,
     },
 
     // Orders

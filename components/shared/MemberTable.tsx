@@ -3,14 +3,16 @@
 import EmptyPage from "@/components/shared/EmptyPage";
 import { toaster } from "@/components/ui/toaster";
 import { useMembers, useRemoveMember } from "@/hooks/member";
-import { FilterValueData, GetAllMembersOutputData } from "@/schema/member";
+import { GetAllMemberOutputData } from "@/schema/member";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
-import { parseIndexData } from "@/utilities/parsePageData";
+import { parseCursorData } from "@/utilities/parsePageData";
 import {
+  Badge,
   Box,
   Button,
   ButtonGroup,
   For,
+  HStack,
   Spinner,
   Table,
   Text,
@@ -19,28 +21,18 @@ import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { DeleteIconButton } from "./DeleteIconButton";
 import { EditIconButton } from "./EditIconButton";
-import { StringKeys } from "@/types/stringKeys";
 
 interface Props {
-  initialMembers: Promise<GetAllMembersOutputData[]>;
+  initialMembers: Promise<GetAllMemberOutputData[]>;
   businessId: string | undefined;
-  filterField?: StringKeys<GetAllMembersOutputData["data"][number]>;
-  filterValue?: FilterValueData;
 }
 
-const MemberTable = ({
-  businessId,
-  initialMembers,
-  filterField,
-  filterValue,
-}: Props) => {
-  const { data, error, mutate, setSize, size } = useMembers(
-    businessId,
-    { fallbackData: initialMembers },
-    { filterField, filterValue },
-  );
+const MemberTable = ({ businessId, initialMembers }: Props) => {
+  const { data, error, mutate, setSize, size } = useMembers(businessId, {
+    fallbackData: initialMembers,
+  });
   const { flatData: members, hasMore } = useMemo(
-    () => parseIndexData(data),
+    () => parseCursorData(data),
     [data],
   );
 
@@ -98,7 +90,15 @@ const MemberTable = ({
                 <Table.Row key={member.id} w={"full"}>
                   <Table.Cell>{member.user.name}</Table.Cell>
                   <Table.Cell>{member.user.email}</Table.Cell>
-                  <Table.Cell>{member.role}</Table.Cell>
+                  <Table.Cell>
+                    <HStack gap={"1"} wrap={"wrap"}>
+                      {member.role.split(",").map((role) => (
+                        <Badge key={role} textTransform={"capitalize"}>
+                          {role.trim()}
+                        </Badge>
+                      ))}
+                    </HStack>
+                  </Table.Cell>
                   <Table.Cell>
                     {new Date(member.createdAt).toDateString()}
                   </Table.Cell>
