@@ -34,6 +34,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
+import { z } from "zod";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import { FormFieldset } from "./FormFieldset";
@@ -70,6 +71,10 @@ export const posConfigDialog = createOverlay<Props>(
     const isMutating =
       add.isMutating || update.isMutating || removeTerminal.isMutating;
 
+    const schema: z.ZodType<PosConfigFormData, PosConfigFormData> = posConfig
+      ? UpdatePosConfigInputSchema
+      : CreatePosConfigInputSchema;
+
     const {
       control,
       getValues,
@@ -78,9 +83,7 @@ export const posConfigDialog = createOverlay<Props>(
       handleSubmit,
       formState: { errors, isSubmitting, isValid },
     } = useForm<PosConfigFormData>({
-      resolver: standardSchemaResolver(
-        posConfig ? UpdatePosConfigInputSchema : CreatePosConfigInputSchema,
-      ),
+      resolver: standardSchemaResolver(schema),
       defaultValues: posConfig ? formPosConfig(posConfig) : emptyPosConfig,
       mode: "onBlur",
     });
