@@ -43,6 +43,7 @@ interface Props {
   storeId: string | undefined;
 }
 
+const ITEM_STEP = 0;
 const DATA_STEP = 1;
 
 const CartCheckoutForm = (props: Props) => {
@@ -287,8 +288,8 @@ const stepsData: StepData[] = [
           businessId={props.businessId}
           storeId={props.storeId}
           hasUnsavedChanges={form.formState.isDirty}
-          onEditItems={() => steps.setStep(0)}
-          onEditInformation={() => steps.setStep(DATA_STEP)}
+          onEditItems={() => steps.setStep(ITEM_STEP)}
+          onEditData={() => steps.setStep(DATA_STEP)}
         />
       ),
   },

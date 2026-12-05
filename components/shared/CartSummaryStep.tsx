@@ -22,7 +22,7 @@ interface Props {
   storeId: string | undefined;
   hasUnsavedChanges: boolean;
   onEditItems(): void;
-  onEditInformation(): void;
+  onEditData(): void;
 }
 
 const CartSummaryStep = ({
@@ -31,7 +31,7 @@ const CartSummaryStep = ({
   storeId,
   hasUnsavedChanges,
   onEditItems,
-  onEditInformation,
+  onEditData,
 }: Props) => {
   const { subaccountCollection, terminalCollection } = usePaymentOptions(
     businessId,
@@ -69,7 +69,7 @@ const CartSummaryStep = ({
               Save your changes before checking out.
             </Alert.Description>
           </Alert.Content>
-          <Button size={"sm"} variant={"outline"} onClick={onEditInformation}>
+          <Button size={"sm"} variant={"outline"} onClick={onEditData}>
             Review
           </Button>
         </Alert.Root>
@@ -101,7 +101,7 @@ const CartSummaryStep = ({
       </Box>
 
       <Box>
-        <SectionHeader title={"Cart information"} onEdit={onEditInformation} />
+        <SectionHeader title={"Cart information"} onEdit={onEditData} />
         <DataList.Root orientation={"horizontal"} size={"sm"}>
           <DataList.Item>
             <DataList.ItemLabel>Payment method</DataList.ItemLabel>
