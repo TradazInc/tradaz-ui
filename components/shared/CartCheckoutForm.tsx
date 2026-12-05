@@ -43,7 +43,7 @@ interface Props {
   storeId: string | undefined;
 }
 
-const INFO_STEP = 1;
+const DATA_STEP = 1;
 
 const CartCheckoutForm = (props: Props) => {
   const { initialCart, businessId, storeId, cartId } = props;
@@ -70,7 +70,7 @@ const CartCheckoutForm = (props: Props) => {
     linear: true,
     isStepValid: (index) => stepsData[index]?.isValid(ctx) ?? true,
     onStepInvalid: ({ step }) => {
-      if (step === INFO_STEP) {
+      if (step === DATA_STEP) {
         form.trigger(undefined, { shouldFocus: true });
         return;
       }
@@ -212,7 +212,7 @@ const CartCheckoutForm = (props: Props) => {
           >
             Checkout
           </Button>
-        ) : steps.value === INFO_STEP ? (
+        ) : steps.value === DATA_STEP ? (
           <Button
             variant={"solid"}
             onClick={onSave}
@@ -288,7 +288,7 @@ const stepsData: StepData[] = [
           storeId={props.storeId}
           hasUnsavedChanges={form.formState.isDirty}
           onEditItems={() => steps.setStep(0)}
-          onEditInformation={() => steps.setStep(INFO_STEP)}
+          onEditInformation={() => steps.setStep(DATA_STEP)}
         />
       ),
   },
