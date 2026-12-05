@@ -33,8 +33,6 @@ const RoleSelect = ({ businessId, name, value, onChange, onBlur }: Props) => {
   return (
     <>
       <Select.Root
-        maxW={36}
-        borderRadius={"full"}
         name={name}
         value={value ? [value] : []}
         onValueChange={({ value }) => {

@@ -40,14 +40,14 @@ const MemberRoleSelector = ({ businessId, placeholder }: Props) => {
 
   return (
     <Select.Root
-      maxW={"2xs"}
+      maxW={32}
       collection={roles}
       value={role ? [role] : []}
       onValueChange={(e) => handleRole(e.value[0])}
     >
       <Select.HiddenSelect />
       <Select.Control>
-        <Select.Trigger>
+        <Select.Trigger borderRadius={"full"}>
           <Select.ValueText
             placeholder={placeholder}
             textTransform={"capitalize"}
