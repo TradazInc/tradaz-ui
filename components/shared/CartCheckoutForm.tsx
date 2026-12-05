@@ -146,7 +146,7 @@ const CartCheckoutForm = (props: Props) => {
       if (!promise) return;
       try {
         await promise.unwrap();
-        push(`${computePath(businessId)}/sales`);
+        push(`${computePath(businessId, storeId)}/sales`);
       } catch {} // Error displayed by toaster
     }
   };
