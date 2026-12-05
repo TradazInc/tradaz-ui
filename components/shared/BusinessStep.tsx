@@ -25,15 +25,14 @@ interface Props {
   form: UseFormReturn<CreateBusinessInputData>;
 }
 
-const BusinessStep = ({
-  form: {
+const BusinessStep = ({ form }: Props) => {
+  const categories = useBusinessCategories();
+  const categoryScrollId = useId();
+  const {
     register,
     control,
     formState: { errors },
-  },
-}: Props) => {
-  const categories = useBusinessCategories();
-  const categoryScrollId = useId();
+  } = form;
 
   const { flatData, hasMore } = useMemo(
     () => parseCursorData(categories.data),

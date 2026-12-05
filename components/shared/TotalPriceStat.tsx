@@ -11,18 +11,20 @@ import { InfoTip } from "../ui/toggle-tip";
 interface Props {
   totalPrice: number;
   infoText?: string;
+  label?: string;
 }
 
 export default function TotalPriceStat({
   infoText,
   totalPrice,
+  label = "Total Price",
   ...props
 }: Props & StatRootProps) {
   return (
     <Stat.Root {...props}>
       <HStack justify="space-between">
         <Stat.Label>
-          Total Price
+          {label}
           {infoText && <InfoTip>{infoText}</InfoTip>}
         </Stat.Label>
         <Icon color="fg.muted">

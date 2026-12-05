@@ -1,24 +1,10 @@
 "use client";
 
-import { toaster } from "@/components/ui/toaster";
-import { useAddCart, useCart, useUpdateCart } from "@/hooks/cart";
-import { usePosCheckout, useWebCheckout } from "@/hooks/checkout";
-import { usePosConfigs } from "@/hooks/posConfig";
-import { useSubaccounts } from "@/hooks/subaccount";
-import {
-  CreateCartInputSchema,
-  emptyCart,
-  formCart,
-  GetCartOutputData,
-  UpdateCartInputSchema,
-} from "@/schema/cart";
-import { computePath } from "@/utilities/computePath";
-import { errorToastOptions } from "@/utilities/errorToastOptions";
-import { parseCursorData } from "@/utilities/parsePageData";
+import { usePaymentOptions } from "@/hooks/paymentOptions";
+import { UpdateCartInputData } from "@/schema/cart";
 import {
   Box,
   Button,
-  createListCollection,
   Field,
   Fieldset,
   Input,
@@ -26,203 +12,37 @@ import {
   Portal,
   Select,
   Spinner,
-  Stack,
 } from "@chakra-ui/react";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { useRouter } from "next/navigation";
-import { useId, useMemo } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useId } from "react";
+import { Controller, UseFormReturn } from "react-hook-form";
 import InfiniteScroll from "react-infinite-scroll-component";
-import TotalPriceStat from "./TotalPriceStat";
 
 interface Props {
-  initialCart?: Promise<GetCartOutputData>;
-  cartId: string;
+  form: UseFormReturn<UpdateCartInputData>;
   businessId: string | undefined;
   storeId: string | undefined;
 }
 
-const CartForm = ({ initialCart, businessId, storeId, cartId }: Props) => {
+const CartForm = ({ form, businessId, storeId }: Props) => {
   const {
-    data: cart,
-    error,
-    isLoading,
-    mutate,
-  } = useCart(cartId, businessId, storeId, {
-    fallbackData: initialCart,
-  });
-  const addCart = useAddCart(businessId, storeId);
-  const updateCart = useUpdateCart(businessId, storeId);
-  const subaccounts = useSubaccounts(businessId);
-  const posConfigs = usePosConfigs(businessId, storeId);
-  const webCheckout = useWebCheckout(businessId, storeId);
-  const posCheckout = usePosCheckout(businessId, storeId);
-  const { push } = useRouter();
-
-  const parsedSubaccounts = useMemo(
-    () => parseCursorData(subaccounts.data),
-    [subaccounts.data],
-  );
-  const parsedPosConfigs = useMemo(
-    () => parseCursorData(posConfigs.data),
-    [posConfigs.data],
-  );
+    control,
+    register,
+    formState: { errors },
+  } = form;
+  const {
+    subaccounts,
+    posConfigs,
+    hasMoreSubaccounts,
+    hasMorePosConfigs,
+    subaccountCollection,
+    terminalCollection,
+  } = usePaymentOptions(businessId, storeId);
   const subaccountScrollId = useId();
   const posConfigScrollId = useId();
 
-  const terminalCollection = useMemo(
-    () =>
-      createListCollection({
-        items: parsedPosConfigs.flatData.flatMap((posConfig) =>
-          posConfig.terminalConfigs.map((terminal) => ({
-            ...terminal,
-            gateway: posConfig.gateway,
-          })),
-        ),
-        itemToValue: (item) => item.id,
-        itemToString: (item) =>
-          `${item.name ?? item.serialNumber} (${item.gateway})`,
-      }),
-    [posConfigs.data],
-  );
-
-  const subaccountCollection = useMemo(
-    () =>
-      createListCollection({
-        items: parsedSubaccounts.flatData,
-        itemToValue: (account) => account.id,
-        itemToString: (account) => account.gateway,
-      }),
-    [subaccounts.data],
-  );
-
-  const {
-    reset,
-    control,
-    register,
-    handleSubmit,
-    getValues,
-    formState: { errors, isSubmitting, isValid, isDirty, isSubmitSuccessful },
-  } = useForm({
-    resolver: standardSchemaResolver(
-      cart ? UpdateCartInputSchema : CreateCartInputSchema,
-    ),
-    defaultValues: cart ? formCart(cart) : emptyCart,
-    mode: "onBlur",
-  });
-
-  const onSubmit = handleSubmit(async (cartData) => {
-    let promise;
-    if (cart) {
-      promise = toaster.promise(
-        updateCart.trigger({ id: cart.id, data: cartData }),
-        {
-          loading: {
-            title: "Updating cart...",
-            description: "Please wait",
-          },
-          success: {
-            title: "Update successful",
-            description: "Cart has been updated",
-          },
-          error: errorToastOptions,
-        },
-      );
-    } else {
-      promise = toaster.promise(addCart.trigger(cartData), {
-        loading: {
-          title: "Creating cart...",
-          description: "Please wait",
-        },
-        success: {
-          title: "Creation successful",
-          description: "Cart has been created",
-        },
-        error: errorToastOptions,
-      });
-    }
-
-    if (!promise) return;
-    try {
-      const cart = await promise.unwrap();
-      reset({ ...cartData, paymentConfigId: cart.paymentConfigId ?? "" });
-    } catch {} // Error displayed by toaster
-  });
-
-  const handleCheckout = async (id: string) => {
-    const subaccount = getValues("paymentConfigId");
-    const terminal = getValues("terminalConfigId");
-
-    let promise;
-    if (subaccount) {
-      promise = toaster.promise(webCheckout.trigger({ id }), {
-        loading: {
-          title: "Initializing Web checkout...",
-          description: "Please wait",
-        },
-        success: {
-          title: "Checkout successful",
-          description: "Order has been created",
-        },
-        error: errorToastOptions,
-      });
-
-      if (!promise) return;
-      try {
-        const session = await promise.unwrap();
-        push(session.url);
-      } catch {} // Error displayed by toaster
-    } else if (terminal) {
-      promise = toaster.promise(posCheckout.trigger({ id }), {
-        loading: {
-          title: "Initializing POS checkout...",
-          description: "Please wait",
-        },
-        success: {
-          title: "Checkout successful",
-          description: "Order has been created",
-        },
-        error: errorToastOptions,
-      });
-
-      if (!promise) return;
-      try {
-        await promise.unwrap();
-        push(`${computePath(businessId)}/sales`);
-      } catch {} // Error displayed by toaster
-    } else {
-      toaster.error({
-        title: "Checkout failed",
-        description: "Select a payment method",
-      });
-    }
-  };
-
   return (
-    <Fieldset.Root p={3} w={"full"} size={"md"} borderRadius={"md"}>
-      <Stack>
-        <Fieldset.Legend>Checkout Summary</Fieldset.Legend>
-        <Fieldset.HelperText>
-          Provide relevant checkout information.
-        </Fieldset.HelperText>
-      </Stack>
+    <Fieldset.Root w={"full"} size={"md"}>
       <Fieldset.Content>
-        {cart && (
-          <TotalPriceStat
-            p={3}
-            w={"full"}
-            rounded={"md"}
-            borderWidth={"1px"}
-            infoText={"Total Price does not include VAT"}
-            totalPrice={
-              cart.cartItems.reduce(
-                (total, item) => total + item.totalPrice,
-                0,
-              ) - (cart.depositAmount ?? 0)
-            }
-          />
-        )}
-
         <Field.Root invalid={!!errors.couponCode}>
           <Field.Label>Coupon code</Field.Label>
           <Input placeholder="e.g., SAVE10" {...register("couponCode")} />
@@ -289,7 +109,7 @@ const CartForm = ({ initialCart, businessId, storeId, cartId }: Props) => {
             )}
           />
           <Field.HelperText>
-            Leave at zero to charge the full amount
+            Amount charged now. Leave at zero to charge the full amount
           </Field.HelperText>
           <Field.ErrorText>{errors.depositAmount?.message}</Field.ErrorText>
         </Field.Root>
@@ -330,8 +150,8 @@ const CartForm = ({ initialCart, businessId, storeId, cartId }: Props) => {
                   <Select.Positioner>
                     <Select.Content id={posConfigScrollId}>
                       <InfiniteScroll
-                        dataLength={parsedPosConfigs.flatData.length}
-                        hasMore={parsedPosConfigs.hasMore}
+                        dataLength={terminalCollection.size}
+                        hasMore={hasMorePosConfigs && !posConfigs.error}
                         next={() => posConfigs.setSize(posConfigs.size + 1)}
                         loader={<Spinner size={"xs"} />}
                         scrollableTarget={posConfigScrollId}
@@ -413,8 +233,8 @@ const CartForm = ({ initialCart, businessId, storeId, cartId }: Props) => {
                   <Select.Positioner>
                     <Select.Content id={subaccountScrollId}>
                       <InfiniteScroll
-                        dataLength={parsedSubaccounts.flatData.length}
-                        hasMore={parsedSubaccounts.hasMore}
+                        dataLength={subaccountCollection.size}
+                        hasMore={hasMoreSubaccounts && !subaccounts.error}
                         next={() => subaccounts.setSize(subaccounts.size + 1)}
                         loader={<Spinner size={"xs"} />}
                         scrollableTarget={subaccountScrollId}
@@ -457,50 +277,6 @@ const CartForm = ({ initialCart, businessId, storeId, cartId }: Props) => {
           </Field.ErrorText>
         </Field.Root>
       </Fieldset.Content>
-
-      {error && (
-        <Button
-          w={"full"}
-          variant={"subtle"}
-          loading={isLoading}
-          disabled={isLoading}
-          onClick={() => mutate()}
-        >
-          Error loading cart retry
-        </Button>
-      )}
-
-      <Button
-        w={"full"}
-        onClick={onSubmit}
-        variant={"outline"}
-        disabled={
-          !isValid ||
-          isSubmitting ||
-          addCart.isMutating ||
-          updateCart.isMutating
-        }
-        loading={isSubmitting || addCart.isMutating || updateCart.isMutating}
-      >
-        {cart ? "Update" : "Create"}
-      </Button>
-
-      {cart && (
-        <Button
-          w={"full"}
-          disabled={
-            !isValid ||
-            isSubmitting ||
-            addCart.isMutating ||
-            updateCart.isMutating ||
-            (isDirty && !isSubmitSuccessful)
-          }
-          loading={webCheckout.isMutating || posCheckout.isMutating}
-          onClick={() => handleCheckout(cart.id)}
-        >
-          Checkout
-        </Button>
-      )}
     </Fieldset.Root>
   );
 };

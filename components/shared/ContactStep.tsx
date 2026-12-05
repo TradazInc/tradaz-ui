@@ -16,12 +16,11 @@ interface Props {
   form: UseFormReturn<CreateBusinessInputData>;
 }
 
-const ContactStep = ({
-  form: {
+const ContactStep = ({ form }: Props) => {
+  const {
     register,
     formState: { errors, validatingFields },
-  },
-}: Props) => {
+  } = form;
   const withMask = useHookFormMask(register);
   const isCheckingSlug = !!validatingFields.slug;
 
