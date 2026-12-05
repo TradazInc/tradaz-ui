@@ -100,8 +100,6 @@ const CartSummary = ({
         </Table.Root>
       </Box>
 
-      <Separator />
-
       <Box>
         <SectionHeader title={"Cart information"} onEdit={onEditInformation} />
         <DataList.Root orientation={"horizontal"} size={"sm"}>

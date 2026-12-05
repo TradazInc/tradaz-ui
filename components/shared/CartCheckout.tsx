@@ -14,6 +14,7 @@ import { computePath } from "@/utilities/computePath";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Box,
+  BoxProps,
   Button,
   ButtonGroup,
   Spacer,
@@ -156,7 +157,7 @@ const CartCheckout = (props: Props) => {
 
   return (
     <Steps.RootProvider value={steps} size={"sm"} w={"full"}>
-      <Steps.List>
+      <Steps.List my={1}>
         {stepsData.map((step, index) => (
           <Steps.Item key={index} index={index}>
             <Steps.Trigger>
@@ -191,12 +192,24 @@ const CartCheckout = (props: Props) => {
       )}
 
       {stepsData.map((step, index) => (
-        <Steps.Content key={index} index={index} w={"full"}>
+        <Steps.Content
+          key={index}
+          index={index}
+          w={"full"}
+          maxW={step.maxW}
+          mx={"auto"}
+        >
           {step.render(ctx)}
         </Steps.Content>
       ))}
 
-      <ButtonGroup size={"sm"} variant={"outline"} w={"full"}>
+      <ButtonGroup
+        size={"sm"}
+        variant={"outline"}
+        w={"full"}
+        maxW={stepsData[steps.value]?.maxW}
+        mx={"auto"}
+      >
         <Steps.PrevTrigger asChild>
           <Button disabled={!steps.hasPrevStep || isSaving || isCheckingOut}>
             Back
@@ -244,6 +257,7 @@ interface StepData {
   icon: React.ReactNode;
   title: string;
   description: string;
+  maxW: BoxProps["maxW"];
   isValid(ctx: StepContext): boolean;
   invalidMessage?: { title: string; description: string };
   render(ctx: StepContext): React.ReactNode;
@@ -254,6 +268,7 @@ const stepsData: StepData[] = [
     icon: <LuShoppingCart />,
     title: "Cart items",
     description: "Add products to the cart.",
+    maxW: "5xl",
     isValid: ({ cart }) => !!cart?.cartItems.length,
     invalidMessage: {
       title: "Cart is empty",
@@ -265,35 +280,33 @@ const stepsData: StepData[] = [
     icon: <LuClipboardList />,
     title: "Cart information",
     description: "Payment method and discounts.",
+    maxW: "3xl",
     isValid: ({ form }) =>
       UpdateCartInputSchema.safeParse(form.getValues()).success,
     render: ({ form, props }) => (
-      <Box maxW={"lg"}>
-        <CartForm
-          form={form}
-          businessId={props.businessId}
-          storeId={props.storeId}
-        />
-      </Box>
+      <CartForm
+        form={form}
+        businessId={props.businessId}
+        storeId={props.storeId}
+      />
     ),
   },
   {
     icon: <LuCreditCard />,
     title: "Checkout",
     description: "Review and charge.",
+    maxW: "3xl",
     isValid: () => true,
     render: ({ cart, form, steps, props }) =>
       cart && (
-        <Box maxW={"2xl"}>
-          <CartSummary
-            cart={cart}
-            businessId={props.businessId}
-            storeId={props.storeId}
-            hasUnsavedChanges={form.formState.isDirty}
-            onEditItems={() => steps.setStep(0)}
-            onEditInformation={() => steps.setStep(INFO_STEP)}
-          />
-        </Box>
+        <CartSummary
+          cart={cart}
+          businessId={props.businessId}
+          storeId={props.storeId}
+          hasUnsavedChanges={form.formState.isDirty}
+          onEditItems={() => steps.setStep(0)}
+          onEditInformation={() => steps.setStep(INFO_STEP)}
+        />
       ),
   },
 ];
