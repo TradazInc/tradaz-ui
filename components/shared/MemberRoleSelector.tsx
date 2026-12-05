@@ -41,6 +41,7 @@ const MemberRoleSelector = ({ businessId, placeholder }: Props) => {
   return (
     <Select.Root
       maxW={32}
+      size={"xs"}
       collection={roles}
       value={role ? [role] : []}
       onValueChange={(e) => handleRole(e.value[0])}
