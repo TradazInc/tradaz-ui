@@ -1,32 +1,53 @@
 "use client";
 
-import {
-  UpdateTerminalConfigInputData,
-  emptyTerminalConfig,
-} from "@/schema/posConfig";
+import { useRemoveTerminalConfig } from "@/hooks/posConfig";
+import { emptyTerminalConfig, PosConfigFormData } from "@/schema/posConfig";
+import { deleteRow } from "@/utilities/deleteRow";
 import { Button, Fieldset } from "@chakra-ui/react";
-import { Lens } from "@hookform/lenses";
-import { useFieldArray } from "react-hook-form";
+import { useLens } from "@hookform/lenses";
+import { useParams } from "next/navigation";
+import { useFieldArray, useFormContext } from "react-hook-form";
 import { LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
 import { LensField } from "./LensField";
+import { usePosConfigForm } from "./PosConfigFormContext";
 
-interface Props {
-  lens: Lens<UpdateTerminalConfigInputData[]>;
-  error?: string;
-  keepOne: boolean;
-  isRemoving: boolean;
-  onRemove: (index: number) => Promise<boolean>;
-}
+export function TerminalFields() {
+  // Fetch data
+  const { businessId, storeId } = useParams<{
+    businessId?: string;
+    storeId?: string;
+  }>();
+  const { trigger } = useRemoveTerminalConfig(businessId, storeId);
+  const { isPending, setIsPending, posConfig } = usePosConfigForm();
 
-export function TerminalFields({
-  lens,
-  error,
-  keepOne,
-  isRemoving,
-  onRemove,
-}: Props) {
+  // Initialize hook form
+  const {
+    control,
+    getValues,
+    formState: { errors },
+  } = useFormContext<PosConfigFormData>();
+
+  const lens = useLens({ control }).focus("terminalConfigs");
   const { fields, append, remove } = useFieldArray(lens.interop());
+  const error = errors.terminalConfigs?.root?.message;
+
+  // a saved terminal is deleted immediately, a new one is only removed
+  const removeTerminal = async (index: number) => {
+    try {
+      setIsPending(true);
+      await deleteRow(
+        getValues(`terminalConfigs.${index}.id`),
+        (id) => trigger(id),
+        "terminal",
+      );
+      remove(index);
+    } catch {
+      // Error displayed by toaster
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Fieldset.Root invalid={!!error}>
@@ -57,10 +78,9 @@ export function TerminalFields({
             type="button"
             variant="subtle"
             aria-label="Remove terminal"
-            disabled={isRemoving || (keepOne && fields.length === 1)}
-            onClick={async () => {
-              if (await onRemove(index)) remove(index);
-            }}
+            // a saved pos config keeps at least one terminal
+            disabled={isPending || (!!posConfig && fields.length === 1)}
+            onClick={() => removeTerminal(index)}
           >
             <LuTrash2 />
           </DeleteIconButton>

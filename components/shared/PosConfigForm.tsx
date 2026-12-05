@@ -1,11 +1,7 @@
 "use client";
 
 import { toaster } from "@/components/ui/toaster";
-import {
-  useAddPosConfig,
-  useRemoveTerminalConfig,
-  useUpdatePosConfig,
-} from "@/hooks/posConfig";
+import { useAddPosConfig, useUpdatePosConfig } from "@/hooks/posConfig";
 import { Gateway } from "@/schema/enums";
 import {
   CreatePosConfigInputSchema,
@@ -16,7 +12,6 @@ import {
   UpdatePosConfigInputSchema,
 } from "@/schema/posConfig";
 import { emptyCredentials, PosGateway } from "@/schema/posCredentials";
-import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Button,
@@ -32,13 +27,22 @@ import {
 import { useLens } from "@hookform/lenses";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import {
+  Controller,
+  FormProvider,
+  useForm,
+  useWatch,
+} from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import { z } from "zod";
 import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
+import {
+  PosConfigFormProvider,
+  usePosConfigForm,
+} from "./PosConfigFormContext";
 import {
   MoniepointCredentialFields,
   OpayCredentialFields,
@@ -59,213 +63,201 @@ const gatewayCollection = createListCollection<{
   ],
 });
 
-export const posConfigDialog = createOverlay<Props>(
-  ({ posConfig, ...props }) => {
-    const { businessId, storeId } = useParams<{
-      businessId?: string;
-      storeId?: string;
-    }>();
-    const add = useAddPosConfig(businessId, storeId);
-    const update = useUpdatePosConfig(businessId, storeId);
-    const removeTerminal = useRemoveTerminalConfig(businessId, storeId);
-    const isMutating =
-      add.isMutating || update.isMutating || removeTerminal.isMutating;
+const PosConfigField = ({ onClose }: { onClose: () => void }) => {
+  const { businessId, storeId } = useParams<{
+    businessId?: string;
+    storeId?: string;
+  }>();
+  const add = useAddPosConfig(businessId, storeId);
+  const update = useUpdatePosConfig(businessId, storeId);
+  const { isPending, posConfig } = usePosConfigForm();
+  const isMutating = add.isMutating || update.isMutating || isPending;
 
-    const schema: z.ZodType<PosConfigFormData, PosConfigFormData> = posConfig
-      ? UpdatePosConfigInputSchema
-      : CreatePosConfigInputSchema;
+  const schema: z.ZodType<PosConfigFormData, PosConfigFormData> = posConfig
+    ? UpdatePosConfigInputSchema
+    : CreatePosConfigInputSchema;
 
-    const {
-      control,
-      getValues,
-      setValue,
-      clearErrors,
-      handleSubmit,
-      formState: { errors, isSubmitting, isValid },
-    } = useForm<PosConfigFormData>({
-      resolver: standardSchemaResolver(schema),
-      defaultValues: posConfig ? formPosConfig(posConfig) : emptyPosConfig,
-      mode: "onBlur",
+  const form = useForm<PosConfigFormData>({
+    resolver: standardSchemaResolver(schema),
+    defaultValues: posConfig ? formPosConfig(posConfig) : emptyPosConfig,
+    mode: "onBlur",
+  });
+  const {
+    control,
+    setValue,
+    clearErrors,
+    handleSubmit,
+    formState: { errors, isSubmitting, isValid },
+  } = form;
+
+  const lens = useLens({ control });
+  const gateway = useWatch({ control, name: "gateway" });
+
+  // The api only returns masked credentials: show them for the saved gateway
+  const saved =
+    posConfig && gateway === posConfig.gateway ? posConfig.credentials : {};
+
+  const save = async (data: PosConfigFormData) => {
+    if (posConfig) return update.trigger({ id: posConfig.id, data });
+    if (!data.gateway) throw new Error("select a gateway"); // create schema requires one
+    return add.trigger(data);
+  };
+
+  const onSubmit = handleSubmit(async (posConfigData) => {
+    const promise = toaster.promise(save(posConfigData), {
+      loading: {
+        title: posConfig ? "Updating pos config..." : "Creating pos config...",
+        description: "Please wait",
+      },
+      success: (result) => ({
+        title: posConfig ? "Update successful" : "Creation successful",
+        description: `${result.gateway} pos config has been ${posConfig ? "updated" : "created"}`,
+      }),
+      error: errorToastOptions,
     });
+    if (!promise) return;
+    try {
+      await promise.unwrap();
+      onClose();
+    } catch {} // Error displayed by toaster
+  });
 
-    const lens = useLens({ control });
-    const gateway = useWatch({ control, name: "gateway" });
+  return (
+    <FormProvider {...form}>
+      <FormFieldset>
+        <Stack>
+          <Fieldset.Legend>Pos config details</Fieldset.Legend>
+          <Fieldset.HelperText>
+            {posConfig
+              ? "Select a gateway only to replace the saved credentials."
+              : "Please provide the pos config details below."}
+          </Fieldset.HelperText>
+        </Stack>
 
-    // The api only returns masked credentials: show them for the saved gateway
-    const saved =
-      posConfig && gateway === posConfig.gateway ? posConfig.credentials : {};
-
-    const removeTerminalRow = async (index: number) => {
-      try {
-        await deleteRow(
-          getValues(`terminalConfigs.${index}.id`),
-          (id) => removeTerminal.trigger(id),
-          "terminal",
-        );
-        return true;
-      } catch {
-        return false; // Error displayed by toaster
-      }
-    };
-
-    const save = async (data: PosConfigFormData) => {
-      if (posConfig) return update.trigger({ id: posConfig.id, data });
-      if (!data.gateway) throw new Error("select a gateway"); // create schema requires one
-      return add.trigger(data);
-    };
-
-    const onSubmit = handleSubmit(async (posConfigData) => {
-      const promise = toaster.promise(save(posConfigData), {
-        loading: {
-          title: posConfig
-            ? "Updating pos config..."
-            : "Creating pos config...",
-          description: "Please wait",
-        },
-        success: (result) => ({
-          title: posConfig ? "Update successful" : "Creation successful",
-          description: `${result.gateway} pos config has been ${posConfig ? "updated" : "created"}`,
-        }),
-        error: errorToastOptions,
-      });
-      if (!promise) return;
-      try {
-        await promise.unwrap();
-        props.onOpenChange?.({ open: false });
-      } catch {} // Error displayed by toaster
-    });
-
-    return (
-      <Dialog.Root {...props} size={"lg"} lazyMount>
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              <Dialog.Body>
-                <FormFieldset>
-                  <Stack>
-                    <Fieldset.Legend>Pos config details</Fieldset.Legend>
-                    <Fieldset.HelperText>
-                      {posConfig
-                        ? "Select a gateway only to replace the saved credentials."
-                        : "Please provide the pos config details below."}
-                    </Fieldset.HelperText>
-                  </Stack>
-
-                  <Fieldset.Content>
-                    <FormInputGrid>
-                      <Field.Root
-                        required={!posConfig}
-                        invalid={!!errors.gateway}
-                      >
-                        <Field.Label>
-                          Gateway <Field.RequiredIndicator />
-                        </Field.Label>
-                        <Controller
-                          {...lens.focus("gateway").interop()}
-                          render={({ field }) => (
-                            <Select.Root
-                              name={field.name}
-                              disabled={field.disabled}
-                              value={field.value ? [field.value] : []}
-                              onValueChange={({ value }) => {
-                                // set selected gateway
-                                const gateway = value[0] as PosGateway;
-                                field.onChange(gateway);
-                                // clear gateway credentials (value and errors)
-                                if (gateway)
-                                  setValue("credentials", {
-                                    ...emptyCredentials[gateway],
-                                  });
-                                clearErrors("credentials");
-                                field.onBlur();
-                              }}
-                              onInteractOutside={() => field.onBlur()}
-                              collection={gatewayCollection}
-                            >
-                              <Select.HiddenSelect />
-                              <Select.Control>
-                                <Select.Trigger>
-                                  <Select.ValueText
-                                    placeholder={
-                                      posConfig
-                                        ? `Keep ${posConfig.gateway}`
-                                        : "Select gateway"
-                                    }
-                                  />
-                                </Select.Trigger>
-                                <Select.IndicatorGroup>
-                                  {posConfig && <Select.ClearTrigger />}
-                                  <Select.Indicator />
-                                </Select.IndicatorGroup>
-                              </Select.Control>
-                              <Portal>
-                                <Select.Positioner>
-                                  <Select.Content>
-                                    {gatewayCollection.items.map((gateway) => (
-                                      <Select.Item
-                                        item={gateway}
-                                        key={gateway.value}
-                                      >
-                                        {gateway.label}
-                                        <Select.ItemIndicator />
-                                      </Select.Item>
-                                    ))}
-                                  </Select.Content>
-                                </Select.Positioner>
-                              </Portal>
-                            </Select.Root>
-                          )}
-                        />
-                        <Field.ErrorText>
-                          {errors.gateway?.message}
-                        </Field.ErrorText>
-                      </Field.Root>
-
-                      {gateway === Gateway.moniepoint && (
-                        <MoniepointCredentialFields
-                          saved={saved}
-                          lens={lens
-                            .narrow("gateway", Gateway.moniepoint)
-                            .focus("credentials")}
-                        />
-                      )}
-                      {gateway === Gateway.opay && (
-                        <OpayCredentialFields
-                          saved={saved}
-                          lens={lens
-                            .narrow("gateway", Gateway.opay)
-                            .focus("credentials")}
-                        />
-                      )}
-                    </FormInputGrid>
-                  </Fieldset.Content>
-
-                  <TerminalFields
-                    lens={lens.focus("terminalConfigs")}
-                    error={errors.terminalConfigs?.root?.message}
-                    keepOne={!!posConfig}
-                    isRemoving={removeTerminal.isMutating}
-                    onRemove={removeTerminalRow}
-                  />
-
-                  <Button
-                    onClick={onSubmit}
-                    variant={"outline"}
-                    alignSelf={"flex-start"}
-                    disabled={!isValid || isSubmitting || isMutating}
-                    loading={isSubmitting || isMutating}
+        <Fieldset.Content>
+          <FormInputGrid>
+            <Field.Root
+              required={!posConfig}
+              invalid={!!errors.gateway}
+            >
+              <Field.Label>
+                Gateway <Field.RequiredIndicator />
+              </Field.Label>
+              <Controller
+                {...lens.focus("gateway").interop()}
+                render={({ field }) => (
+                  <Select.Root
+                    name={field.name}
+                    disabled={field.disabled}
+                    value={field.value ? [field.value] : []}
+                    onValueChange={({ value }) => {
+                      // set selected gateway
+                      const gateway = value[0] as PosGateway;
+                      field.onChange(gateway);
+                      // clear gateway credentials (value and errors)
+                      if (gateway)
+                        setValue("credentials", {
+                          ...emptyCredentials[gateway],
+                        });
+                      clearErrors("credentials");
+                      field.onBlur();
+                    }}
+                    onInteractOutside={() => field.onBlur()}
+                    collection={gatewayCollection}
                   >
-                    {posConfig ? "Update" : "Submit"}
-                  </Button>
-                </FormFieldset>
-              </Dialog.Body>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
-    );
-  },
+                    <Select.HiddenSelect />
+                    <Select.Control>
+                      <Select.Trigger>
+                        <Select.ValueText
+                          placeholder={
+                            posConfig
+                              ? `Keep ${posConfig.gateway}`
+                              : "Select gateway"
+                          }
+                        />
+                      </Select.Trigger>
+                      <Select.IndicatorGroup>
+                        {posConfig && <Select.ClearTrigger />}
+                        <Select.Indicator />
+                      </Select.IndicatorGroup>
+                    </Select.Control>
+                    <Portal>
+                      <Select.Positioner>
+                        <Select.Content>
+                          {gatewayCollection.items.map((gateway) => (
+                            <Select.Item
+                              item={gateway}
+                              key={gateway.value}
+                            >
+                              {gateway.label}
+                              <Select.ItemIndicator />
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select.Positioner>
+                    </Portal>
+                  </Select.Root>
+                )}
+              />
+              <Field.ErrorText>
+                {errors.gateway?.message}
+              </Field.ErrorText>
+            </Field.Root>
+
+            {gateway === Gateway.moniepoint && (
+              <MoniepointCredentialFields
+                saved={saved}
+                lens={lens
+                  .narrow("gateway", Gateway.moniepoint)
+                  .focus("credentials")}
+              />
+            )}
+            {gateway === Gateway.opay && (
+              <OpayCredentialFields
+                saved={saved}
+                lens={lens
+                  .narrow("gateway", Gateway.opay)
+                  .focus("credentials")}
+              />
+            )}
+          </FormInputGrid>
+        </Fieldset.Content>
+
+        <TerminalFields />
+
+        <Button
+          onClick={onSubmit}
+          variant={"outline"}
+          alignSelf={"flex-start"}
+          disabled={!isValid || isSubmitting || isMutating}
+          loading={isSubmitting || isMutating}
+        >
+          {posConfig ? "Update" : "Submit"}
+        </Button>
+      </FormFieldset>
+    </FormProvider>
+  );
+};
+
+export const posConfigDialog = createOverlay<Props>(
+  ({ posConfig, ...props }) => (
+    <Dialog.Root {...props} size={"lg"} lazyMount>
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Body>
+              <PosConfigFormProvider posConfig={posConfig}>
+                <PosConfigField
+                  onClose={() => props.onOpenChange?.({ open: false })}
+                />
+              </PosConfigFormProvider>
+            </Dialog.Body>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
+  ),
 );
 
 export const PosConfigForm = () => {
