@@ -14,7 +14,6 @@ import { computePath } from "@/utilities/computePath";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Box,
-  BoxProps,
   Button,
   ButtonGroup,
   Spacer,
@@ -33,9 +32,9 @@ import {
   LuCreditCard,
   LuShoppingCart,
 } from "react-icons/lu";
-import CartForm from "./CartForm";
+import CartDataStep from "./CartDataStep";
 import CartItemTable from "./CartItemTable";
-import CartSummary from "./CartSummary";
+import CartSummaryStep from "./CartSummaryStep";
 
 interface Props {
   initialCart: Promise<GetCartOutputData>;
@@ -192,24 +191,12 @@ const CartCheckout = (props: Props) => {
       )}
 
       {stepsData.map((step, index) => (
-        <Steps.Content
-          key={index}
-          index={index}
-          w={"full"}
-          maxW={step.maxW}
-          mx={"auto"}
-        >
+        <Steps.Content key={index} index={index} w={"full"}>
           {step.render(ctx)}
         </Steps.Content>
       ))}
 
-      <ButtonGroup
-        size={"sm"}
-        variant={"outline"}
-        w={"full"}
-        maxW={stepsData[steps.value]?.maxW}
-        mx={"auto"}
-      >
+      <ButtonGroup size={"sm"} variant={"outline"} w={"full"}>
         <Steps.PrevTrigger asChild>
           <Button disabled={!steps.hasPrevStep || isSaving || isCheckingOut}>
             Back
@@ -257,7 +244,6 @@ interface StepData {
   icon: React.ReactNode;
   title: string;
   description: string;
-  maxW: BoxProps["maxW"];
   isValid(ctx: StepContext): boolean;
   invalidMessage?: { title: string; description: string };
   render(ctx: StepContext): React.ReactNode;
@@ -268,7 +254,6 @@ const stepsData: StepData[] = [
     icon: <LuShoppingCart />,
     title: "Cart items",
     description: "Add products to the cart.",
-    maxW: "5xl",
     isValid: ({ cart }) => !!cart?.cartItems.length,
     invalidMessage: {
       title: "Cart is empty",
@@ -280,11 +265,10 @@ const stepsData: StepData[] = [
     icon: <LuClipboardList />,
     title: "Cart information",
     description: "Payment method and discounts.",
-    maxW: "3xl",
     isValid: ({ form }) =>
       UpdateCartInputSchema.safeParse(form.getValues()).success,
     render: ({ form, props }) => (
-      <CartForm
+      <CartDataStep
         form={form}
         businessId={props.businessId}
         storeId={props.storeId}
@@ -295,11 +279,10 @@ const stepsData: StepData[] = [
     icon: <LuCreditCard />,
     title: "Checkout",
     description: "Review and charge.",
-    maxW: "3xl",
     isValid: () => true,
     render: ({ cart, form, steps, props }) =>
       cart && (
-        <CartSummary
+        <CartSummaryStep
           cart={cart}
           businessId={props.businessId}
           storeId={props.storeId}

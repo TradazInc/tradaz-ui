@@ -25,7 +25,7 @@ interface Props {
   onEditInformation(): void;
 }
 
-const CartSummary = ({
+const CartSummaryStep = ({
   cart,
   businessId,
   storeId,
@@ -150,7 +150,7 @@ const CartSummary = ({
   );
 };
 
-export default CartSummary;
+export default CartSummaryStep;
 
 const FormatNaira = ({ value }: { value: number }) => (
   <FormatNumber value={value} style={"currency"} currency={"NGN"} />

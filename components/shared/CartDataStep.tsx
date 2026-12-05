@@ -23,7 +23,7 @@ interface Props {
   storeId: string | undefined;
 }
 
-const CartForm = ({ form, businessId, storeId }: Props) => {
+const CartDataStep = ({ form, businessId, storeId }: Props) => {
   const {
     control,
     register,
@@ -281,4 +281,4 @@ const CartForm = ({ form, businessId, storeId }: Props) => {
   );
 };
 
-export default CartForm;
+export default CartDataStep;

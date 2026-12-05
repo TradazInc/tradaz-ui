@@ -1,4 +1,4 @@
-import CartCheckout from "@/components/shared/CartCheckout";
+import CartCheckoutForm from "@/components/shared/CartCheckoutForm";
 import CartName from "@/components/shared/CartName";
 import { PageContainer } from "@/components/shared/PageContainer";
 import PageHeader from "@/components/shared/PageHeader";
@@ -18,7 +18,7 @@ export default async function page({ params }: Props) {
         <CartName cartId={cartId} businessId={businessId} storeId={storeId} />
       </PageHeader>
 
-      <CartCheckout
+      <CartCheckoutForm
         initialCart={cartPromise}
         businessId={businessId}
         storeId={storeId}
