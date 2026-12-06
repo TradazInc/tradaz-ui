@@ -35,12 +35,7 @@ interface Props {
   storeId: string | undefined;
 }
 
-const CartItemTable = ({
-  initialCart,
-  businessId,
-  storeId,
-  cartId,
-}: Props) => {
+const CartItemTable = ({ initialCart, businessId, storeId, cartId }: Props) => {
   const { data, error, mutate } = useCart(cartId, businessId, storeId, {
     fallbackData: initialCart,
   });
@@ -81,7 +76,7 @@ const CartItemTable = ({
   };
 
   return (
-    <Box w={"full"} gapY={3}>
+    <Box w={"full"} gapY={6}>
       <HStack w={"full"}>
         <ProductSearch
           searchField={"search"}
