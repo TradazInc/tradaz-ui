@@ -156,7 +156,14 @@ const CartCheckoutForm = (props: Props) => {
   const isCheckingOut = webCheckout.isMutating || posCheckout.isMutating;
 
   return (
-    <Steps.RootProvider value={steps} size={"sm"} w={"full"}>
+    <Steps.RootProvider
+      value={steps}
+      size={"sm"}
+      w={"full"}
+      mx={"auto"}
+      px={{ base: 4, md: 0 }}
+      maxW={{ base: "full", md: "2xl", xl: "4xl" }}
+    >
       <Steps.List my={1}>
         {stepsData.map((step, index) => (
           <Steps.Item key={index} index={index}>
