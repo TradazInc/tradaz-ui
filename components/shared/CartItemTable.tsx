@@ -88,7 +88,7 @@ const CartItemTable = ({ initialCart, businessId, storeId, cartId }: Props) => {
         <Spacer />
       </HStack>
 
-      <Table.Root>
+      <Table.Root showColumnBorder>
         <Table.Header>
           <Table.Row>
             <Table.ColumnHeader>Name</Table.ColumnHeader>

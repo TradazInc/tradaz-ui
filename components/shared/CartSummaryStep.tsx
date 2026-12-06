@@ -80,7 +80,7 @@ const CartSummaryStep = ({
           title={`Cart items (${cart.cartItems.length})`}
           onEdit={onEditItems}
         />
-        <Table.Root size={"sm"}>
+        <Table.Root size={"sm"} showColumnBorder>
           <Table.Body>
             {cart.cartItems.map((item) => (
               <Table.Row key={item.id}>
