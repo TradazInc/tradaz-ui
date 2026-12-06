@@ -32,7 +32,7 @@ import {
   LuCreditCard,
   LuShoppingCart,
 } from "react-icons/lu";
-import CartDataStep from "./CartDataStep";
+import CartInfoStep from "./CartInfoStep";
 import CartItemTable from "./CartItemTable";
 import CartSummaryStep from "./CartSummaryStep";
 
@@ -44,7 +44,7 @@ interface Props {
 }
 
 const ITEM_STEP = 0;
-const DATA_STEP = 1;
+const INFO_STEP = 1;
 
 const CartCheckoutForm = (props: Props) => {
   const { initialCart, businessId, storeId, cartId } = props;
@@ -71,7 +71,7 @@ const CartCheckoutForm = (props: Props) => {
     linear: true,
     isStepValid: (index) => stepsData[index]?.isValid(ctx) ?? true,
     onStepInvalid: ({ step }) => {
-      if (step === DATA_STEP) {
+      if (step === INFO_STEP) {
         form.trigger(undefined, { shouldFocus: true });
         return;
       }
@@ -213,7 +213,7 @@ const CartCheckoutForm = (props: Props) => {
           >
             Checkout
           </Button>
-        ) : steps.value === DATA_STEP ? (
+        ) : steps.value === INFO_STEP ? (
           <Button
             variant={"solid"}
             onClick={onSave}
@@ -269,7 +269,7 @@ const stepsData: StepData[] = [
     isValid: ({ form }) =>
       UpdateCartInputSchema.safeParse(form.getValues()).success,
     render: ({ form, props }) => (
-      <CartDataStep
+      <CartInfoStep
         form={form}
         businessId={props.businessId}
         storeId={props.storeId}
@@ -289,7 +289,7 @@ const stepsData: StepData[] = [
           storeId={props.storeId}
           hasUnsavedChanges={form.formState.isDirty}
           onEditItems={() => steps.setStep(ITEM_STEP)}
-          onEditData={() => steps.setStep(DATA_STEP)}
+          onEditInfo={() => steps.setStep(INFO_STEP)}
         />
       ),
   },
