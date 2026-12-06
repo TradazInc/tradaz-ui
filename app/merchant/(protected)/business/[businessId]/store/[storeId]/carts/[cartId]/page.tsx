@@ -13,7 +13,7 @@ export default async function page({ params }: Props) {
   const cartPromise = getCart(cartId, businessId, storeId);
 
   return (
-    <PageContainer px={12}>
+    <PageContainer px={16}>
       <PageHeader>
         <CartName cartId={cartId} businessId={businessId} storeId={storeId} />
       </PageHeader>
