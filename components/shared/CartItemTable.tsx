@@ -76,7 +76,7 @@ const CartItemTable = ({ initialCart, businessId, storeId, cartId }: Props) => {
   };
 
   return (
-    <Box w={"full"} gapY={6}>
+    <Box w={"full"} gapY={3}>
       <HStack w={"full"}>
         <ProductSearch
           searchField={"search"}
@@ -88,7 +88,7 @@ const CartItemTable = ({ initialCart, businessId, storeId, cartId }: Props) => {
         <Spacer />
       </HStack>
 
-      <Table.Root showColumnBorder>
+      <Table.Root>
         <Table.Header>
           <Table.Row>
             <Table.ColumnHeader>Name</Table.ColumnHeader>
