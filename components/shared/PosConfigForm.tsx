@@ -42,7 +42,7 @@ import {
   MoniepointCredentialFields,
   OpayCredentialFields,
 } from "./PosCredentialFields";
-import { TerminalFields } from "./PosTerminalFields";
+import { PosTerminalFields } from "./PosTerminalFields";
 
 interface Props {
   posConfig?: GetPosConfigOutputData;
@@ -198,7 +198,7 @@ const PosConfigField = ({ onClose }: { onClose: () => void }) => {
           </FormInputGrid>
         </Fieldset.Content>
 
-        <TerminalFields />
+        <PosTerminalFields />
 
         <Button
           onClick={onSubmit}

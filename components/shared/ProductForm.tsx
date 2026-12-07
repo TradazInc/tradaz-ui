@@ -49,7 +49,7 @@ import { ProductFormProvider, useProductForm } from "./ProductFormContext";
 import { ProductSizeForm, ProductSizeFormViewport } from "./ProductSizeForm";
 import TotalQuantityStat from "./TotalQuantityStat";
 import { UploadDialog } from "./UploadDialog";
-import VariationField from "./ProductVariationField";
+import ProductVariationField from "./ProductVariationField";
 
 interface Props {
   product?: GetProductOutputData;
@@ -466,7 +466,7 @@ const ProductField = () => {
             </Field.Root>
           </FormInputGrid>
 
-          <VariationField
+          <ProductVariationField
             sizeTypes={parsedSizeTypes.flatData}
             isSizeTypeLoading={sizeTypes.isLoading}
           />

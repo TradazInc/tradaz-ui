@@ -34,14 +34,14 @@ import { LuCopy, LuPlus, LuTrash2 } from "react-icons/lu";
 import { DeleteIconButton } from "./DeleteIconButton";
 import FormInputGrid from "./FormInputGrid";
 import { useProductForm } from "./ProductFormContext";
-import TeamVariationField from "./ProductTeamVariationField";
+import ProductTeamVariationField from "./ProductTeamVariationField";
 
 interface Props {
   sizeTypes: GetAllSizeTypeOutputData["data"];
   isSizeTypeLoading: boolean;
 }
 
-const VariationField = ({ sizeTypes, isSizeTypeLoading }: Props) => {
+const ProductVariationField = ({ sizeTypes, isSizeTypeLoading }: Props) => {
   // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
   const { trigger } = useRemoveVariation(businessId);
@@ -285,7 +285,7 @@ const VariationField = ({ sizeTypes, isSizeTypeLoading }: Props) => {
             </GridItem>
           </FormInputGrid>
 
-          <TeamVariationField variationIndex={index} />
+          <ProductTeamVariationField variationIndex={index} />
         </Fieldset.Content>
       ))}
 
@@ -306,4 +306,4 @@ const VariationField = ({ sizeTypes, isSizeTypeLoading }: Props) => {
   );
 };
 
-export default VariationField;
+export default ProductVariationField;

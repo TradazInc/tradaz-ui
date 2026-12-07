@@ -25,7 +25,7 @@ interface Props {
   variationIndex: number;
 }
 
-const TeamVariationField = ({ variationIndex }: Props) => {
+const ProductTeamVariationField = ({ variationIndex }: Props) => {
   // Fetch data
   const { businessId } = useParams<{ businessId?: string }>();
   const { data, isLoading, error, mutate } = useStores(businessId);
@@ -231,4 +231,4 @@ const TeamVariationField = ({ variationIndex }: Props) => {
   );
 };
 
-export default TeamVariationField;
+export default ProductTeamVariationField;

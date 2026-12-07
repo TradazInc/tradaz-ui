@@ -12,7 +12,7 @@ import { DeleteIconButton } from "./DeleteIconButton";
 import { LensField } from "./LensField";
 import { usePosConfigForm } from "./PosConfigFormContext";
 
-export function TerminalFields() {
+export function PosTerminalFields() {
   // Fetch data
   const { businessId, storeId } = useParams<{
     businessId?: string;
