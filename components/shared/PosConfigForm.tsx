@@ -27,12 +27,7 @@ import {
 import { useLens } from "@hookform/lenses";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams } from "next/navigation";
-import {
-  Controller,
-  FormProvider,
-  useForm,
-  useWatch,
-} from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import { z } from "zod";
 import { EditIconButton } from "./EditIconButton";
@@ -52,16 +47,6 @@ import { TerminalFields } from "./PosTerminalFields";
 interface Props {
   posConfig?: GetPosConfigOutputData;
 }
-
-const gatewayCollection = createListCollection<{
-  label: string;
-  value: PosGateway;
-}>({
-  items: [
-    { label: "Moniepoint", value: Gateway.moniepoint },
-    { label: "Opay", value: Gateway.opay },
-  ],
-});
 
 const PosConfigField = ({ onClose }: { onClose: () => void }) => {
   const { businessId, storeId } = useParams<{
@@ -136,10 +121,7 @@ const PosConfigField = ({ onClose }: { onClose: () => void }) => {
 
         <Fieldset.Content>
           <FormInputGrid>
-            <Field.Root
-              required={!posConfig}
-              invalid={!!errors.gateway}
-            >
+            <Field.Root required={!posConfig} invalid={!!errors.gateway}>
               <Field.Label>
                 Gateway <Field.RequiredIndicator />
               </Field.Label>
@@ -185,10 +167,7 @@ const PosConfigField = ({ onClose }: { onClose: () => void }) => {
                       <Select.Positioner>
                         <Select.Content>
                           {gatewayCollection.items.map((gateway) => (
-                            <Select.Item
-                              item={gateway}
-                              key={gateway.value}
-                            >
+                            <Select.Item item={gateway} key={gateway.value}>
                               {gateway.label}
                               <Select.ItemIndicator />
                             </Select.Item>
@@ -199,9 +178,7 @@ const PosConfigField = ({ onClose }: { onClose: () => void }) => {
                   </Select.Root>
                 )}
               />
-              <Field.ErrorText>
-                {errors.gateway?.message}
-              </Field.ErrorText>
+              <Field.ErrorText>{errors.gateway?.message}</Field.ErrorText>
             </Field.Root>
 
             {gateway === Gateway.moniepoint && (
@@ -215,9 +192,7 @@ const PosConfigField = ({ onClose }: { onClose: () => void }) => {
             {gateway === Gateway.opay && (
               <OpayCredentialFields
                 saved={saved}
-                lens={lens
-                  .narrow("gateway", Gateway.opay)
-                  .focus("credentials")}
+                lens={lens.narrow("gateway", Gateway.opay).focus("credentials")}
               />
             )}
           </FormInputGrid>
@@ -238,6 +213,16 @@ const PosConfigField = ({ onClose }: { onClose: () => void }) => {
     </FormProvider>
   );
 };
+
+const gatewayCollection = createListCollection<{
+  label: string;
+  value: PosGateway;
+}>({
+  items: [
+    { label: "Moniepoint", value: Gateway.moniepoint },
+    { label: "Opay", value: Gateway.opay },
+  ],
+});
 
 export const posConfigDialog = createOverlay<Props>(
   ({ posConfig, ...props }) => (
