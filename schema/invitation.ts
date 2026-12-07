@@ -1,6 +1,14 @@
 import { authClient } from "@/lib/authClient";
 import { z } from "zod";
 
+// Get All
+export type GetInvitationOutputData = typeof authClient.$Infer.Invitation;
+export type GetAllInvitationOutputData = GetInvitationOutputData[];
+
+// Get All User Invitations (includes organizationName)
+export type GetAllUserInvitationOutputData =
+  (typeof authClient.$Infer.Invitation & { organizationName: string })[];
+
 // Create
 export const CreateInvitationInputSchema = z.object({
   email: z.email({ error: "enter a valid email address" }),
@@ -18,13 +26,3 @@ export const emptyInvitation: CreateInvitationInputData = {
   role: "staff",
   teamId: undefined,
 };
-
-export type GetInvitationOutputData = typeof authClient.$Infer.Invitation;
-export type GetAllInvitationOutputData = GetInvitationOutputData[];
-
-// Invitations received by the signed-in user (includes organizationName)
-export type GetAllUserInvitationOutputData = NonNullable<
-  Awaited<
-    ReturnType<typeof authClient.organization.listUserInvitations>
-  >["data"]
->;
