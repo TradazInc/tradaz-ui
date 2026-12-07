@@ -12,14 +12,16 @@ import {
   ButtonGroup,
   For,
   FormatNumber,
+  Span,
   Spinner,
+  Stack,
   Table,
   Text,
 } from "@chakra-ui/react";
 import { useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { DeleteIconButton } from "./DeleteIconButton";
 import { EditCouponButton } from "./CouponForm";
+import { DeleteIconButton } from "./DeleteIconButton";
 
 interface Props {
   initialCoupons: Promise<GetAllCouponOutputData[]>;
@@ -69,6 +71,7 @@ const CouponTable = ({ initialCoupons, businessId }: Props) => {
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader>Name</Table.ColumnHeader>
+              <Table.ColumnHeader>Member</Table.ColumnHeader>
               <Table.ColumnHeader>Code</Table.ColumnHeader>
               <Table.ColumnHeader>Discount Type</Table.ColumnHeader>
               <Table.ColumnHeader>Discount Value</Table.ColumnHeader>
@@ -85,13 +88,25 @@ const CouponTable = ({ initialCoupons, businessId }: Props) => {
               each={coupons}
               fallback={
                 <Table.Row>
-                  <Table.Cell colSpan={10}>No coupons available</Table.Cell>
+                  <Table.Cell colSpan={11}>No coupons available</Table.Cell>
                 </Table.Row>
               }
             >
               {(coupon) => (
                 <Table.Row key={coupon.id} w={"full"}>
                   <Table.Cell>{coupon.name}</Table.Cell>
+                  <Table.Cell>
+                    {coupon.member ? (
+                      <Stack gap={"0"} minW={"0"}>
+                        <Span truncate>{coupon.member.user.name}</Span>
+                        <Span color={"fg.muted"} textStyle={"xs"} truncate>
+                          {coupon.member.user.email}
+                        </Span>
+                      </Stack>
+                    ) : (
+                      <Span color={"fg.muted"}>Everyone</Span>
+                    )}
+                  </Table.Cell>
                   <Table.Cell>{coupon.code}</Table.Cell>
                   <Table.Cell>{coupon.discountType}</Table.Cell>
                   <Table.Cell>{coupon.discountValue}</Table.Cell>
