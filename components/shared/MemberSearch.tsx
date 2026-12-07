@@ -78,13 +78,14 @@ const MemberSearch = ({
 
   return (
     <Combobox.Root
-      {...rootProps}
       maxW={"sm"}
       width={"full"}
+      {...rootProps}
       defaultInputValue={searchValue}
       positioning={{ sameWidth: false, placement: "bottom-start" }}
       invalid={invalid || error ? true : undefined}
       collection={collection}
+      ids={{ ...rootProps.ids, content: scrollId }}
       onInputValueChange={(e) => {
         if (e.reason === "input-change" || e.reason === "clear-trigger")
           handleSearch(e.inputValue);
@@ -103,7 +104,7 @@ const MemberSearch = ({
 
       <Portal>
         <Combobox.Positioner>
-          <Combobox.Content id={scrollId} minW={"sm"}>
+          <Combobox.Content minW={"sm"}>
             {isLoading ? (
               <HStack p={"2"}>
                 <Spinner size={"xs"} borderWidth={"1px"} />

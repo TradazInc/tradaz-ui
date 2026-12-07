@@ -79,6 +79,7 @@ const ProductSearch = ({
       width={"full"}
       invalid={!!error}
       collection={collection}
+      ids={{ content: scrollId }}
       selectionBehavior={"clear"}
       defaultInputValue={searchParams.get(searchField) ?? ""}
       onInputValueChange={(e) => handleSearch(e.inputValue)}
@@ -97,7 +98,7 @@ const ProductSearch = ({
 
       <Portal>
         <Combobox.Positioner>
-          <Combobox.Content id={scrollId} minW={"sm"}>
+          <Combobox.Content minW={"sm"}>
             {isLoading ? (
               <HStack p={"2"}>
                 <Spinner size={"xs"} borderWidth={"1px"} />
