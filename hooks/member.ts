@@ -4,6 +4,8 @@ import { authClient, authConfig } from "@/lib/authClient";
 import {
   GetAllMemberOutputData,
   GetAllMemberQuerySchema,
+  GetAllMembersOutputData,
+  GetAllMembersQuerySchema,
 } from "@/schema/member";
 import { cache } from "@/utilities/cacheKey";
 import { scopeHeaders } from "@/utilities/scopeHeaders";
@@ -32,6 +34,52 @@ export const useMembers = (
         headers: scopeHeaders(organizationId),
         ...apiConfig,
       }),
+    config,
+  );
+};
+
+export const useCustomers = (
+  organizationId: string | undefined,
+  config?: SWRInfiniteConfiguration<GetAllMembersOutputData, Error>,
+) => {
+  const query = useSearchQuery(GetAllMembersQuerySchema);
+
+  return useSWRInfinite(
+    cache.indexKey(MEMBER_KEY, { ...query, organizationId }),
+    async ([key, query]): Promise<GetAllMembersOutputData> => {
+      const res = await authClient.organization.listMembers({
+        query: {
+          ...query,
+          limit: query.pageSize,
+          offset: query.page * query.pageSize,
+        },
+        fetchOptions: authConfig,
+      });
+      return { data: res.members, meta: { count: res.total } };
+    },
+    config,
+  );
+};
+
+export const useStaff = (
+  organizationId: string | undefined,
+  config?: SWRInfiniteConfiguration<GetAllMembersOutputData, Error>,
+) => {
+  const query = useSearchQuery(GetAllMembersQuerySchema);
+
+  return useSWRInfinite(
+    cache.indexKey(MEMBER_KEY, { ...query, organizationId }),
+    async ([key, query]): Promise<GetAllMembersOutputData> => {
+      const res = await authClient.organization.listMembers({
+        query: {
+          ...query,
+          limit: query.pageSize,
+          offset: query.page * query.pageSize,
+        },
+        fetchOptions: authConfig,
+      });
+      return { data: res.members, meta: { count: res.total } };
+    },
     config,
   );
 };
