@@ -16,7 +16,7 @@ interface Props {
   placeholder: string;
 }
 
-const MemberRoleSelector = ({ businessId, placeholder }: Props) => {
+const RoleFilter = ({ businessId, placeholder }: Props) => {
   const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -80,4 +80,4 @@ const MemberRoleSelector = ({ businessId, placeholder }: Props) => {
   );
 };
 
-export default MemberRoleSelector;
+export default RoleFilter;

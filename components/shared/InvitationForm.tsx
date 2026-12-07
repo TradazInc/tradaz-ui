@@ -29,7 +29,7 @@ import { Controller, useForm } from "react-hook-form";
 import { LuPlus } from "react-icons/lu";
 import FormButton from "./FormButton";
 import { FormFieldset } from "./FormFieldset";
-import RoleSelect from "./RoleSelect";
+import RoleSelector from "./RoleSelector";
 
 export const invitationDialog = createOverlay((props) => {
   const { businessId } = useParams<{ businessId?: string }>();
@@ -109,7 +109,7 @@ export const invitationDialog = createOverlay((props) => {
                       control={control}
                       name={"role"}
                       render={({ field }) => (
-                        <RoleSelect
+                        <RoleSelector
                           businessId={businessId}
                           name={field.name}
                           value={field.value}

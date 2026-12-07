@@ -19,7 +19,7 @@ interface Props {
   onBlur: () => void;
 }
 
-const RoleSelect = ({ businessId, name, value, onChange, onBlur }: Props) => {
+const RoleSelector = ({ businessId, name, value, onChange, onBlur }: Props) => {
   const { data, isLoading, error, mutate } = useRoles(businessId);
 
   const roleCollection = useMemo(() => {
@@ -78,4 +78,4 @@ const RoleSelect = ({ businessId, name, value, onChange, onBlur }: Props) => {
   );
 };
 
-export default RoleSelect;
+export default RoleSelector;

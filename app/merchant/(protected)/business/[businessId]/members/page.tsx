@@ -1,4 +1,4 @@
-import MemberRoleSelector from "@/components/shared/MemberRoleSelector";
+import RoleFilter from "@/components/shared/RoleFilter";
 import MemberTable from "@/components/shared/MemberTable";
 import { PageContainer } from "@/components/shared/PageContainer";
 import PageHeader from "@/components/shared/PageHeader";
@@ -29,10 +29,7 @@ export default async function page({ params }: Props) {
         </Suspense>
         <Spacer />
         <Suspense>
-          <MemberRoleSelector
-            businessId={businessId}
-            placeholder={"All roles"}
-          />
+          <RoleFilter businessId={businessId} placeholder={"All roles"} />
         </Suspense>
       </PageItemContainer>
 
