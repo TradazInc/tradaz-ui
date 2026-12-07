@@ -26,7 +26,7 @@ export type GetExpenseOutputData = z.infer<typeof GetExpenseOutputSchema>;
 
 // Get All (index paginated)
 export const GetAllExpenseQuerySchema = z.object({
-  search: z.string().optional(),
+  expenseSearch: z.string().optional(),
   teamId: z.cuid2().optional(),
   from: z.string().optional(),
   to: z.string().optional(),

@@ -24,7 +24,7 @@ export default async function page({ params }: Props) {
         <Suspense>
           <Search
             placeholder={"Search by name or email"}
-            searchField={"search"}
+            searchField={"memberSearch"}
           />
         </Suspense>
         <Spacer />

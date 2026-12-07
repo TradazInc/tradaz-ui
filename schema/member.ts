@@ -3,7 +3,7 @@ import { createFetchResponseSchema } from "../utilities/fetchResponse";
 
 // Get All
 export const GetAllMemberQuerySchema = z.object({
-  search: z.string().optional(),
+  memberSearch: z.string().optional(),
   role: z.string().optional(),
   organizationId: z.cuid2().optional(),
   cursor: z.cuid2().optional(),

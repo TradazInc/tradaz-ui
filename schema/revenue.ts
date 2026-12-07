@@ -26,7 +26,7 @@ export type GetRevenueOutputData = z.infer<typeof GetRevenueOutputSchema>;
 
 // Get All
 export const GetAllRevenueQuerySchema = z.object({
-  search: z.string().optional(),
+  revenueSearch: z.string().optional(),
   teamId: z.cuid2().optional(),
   from: z.string().optional(),
   to: z.string().optional(),

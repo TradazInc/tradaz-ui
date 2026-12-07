@@ -10,7 +10,7 @@ export type BusinessCategory = z.infer<typeof GetBusinessCategoryOuputSchema>;
 
 // Get All
 export const GetAllBusinessCategoryQuerySchema = z.object({
-  search: z.string().optional(),
+  businessCategorySearch: z.string().optional(),
   cursor: z.cuid2().optional(),
   pageSize: z.number().positive().optional(),
 });

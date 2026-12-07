@@ -79,7 +79,7 @@ const CartItemTable = ({ initialCart, businessId, storeId, cartId }: Props) => {
     <Box w={"full"} gapY={3}>
       <HStack w={"full"}>
         <ProductSearch
-          searchField={"search"}
+          searchField={"productSearch"}
           businessId={businessId}
           storeId={storeId}
           placeholder={"Search for a product"}

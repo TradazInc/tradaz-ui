@@ -113,7 +113,7 @@ export type GetProductVariationOutputData =
 
 // Get All Approved (public, approved products only)
 export const GetAllApprovedProductQuerySchema = z.object({
-  search: z.string().optional(),
+  productSearch: z.string().optional(),
   categoryId: z.cuid2().optional(),
   teamId: z.cuid2().optional(),
   organizationId: z.cuid2().optional(),
@@ -156,7 +156,7 @@ export type GetAllApprovedProductOutputData = z.infer<
 
 // Get All (business members, any status; filter with productStatus)
 export const GetAllProductQuerySchema = z.object({
-  search: z.string().optional(),
+  productSearch: z.string().optional(),
   categoryId: z.cuid2().optional(),
   productStatus: z.enum(ProductStatus).optional(),
   teamId: z.cuid2().optional(),

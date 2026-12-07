@@ -70,7 +70,7 @@ export type GetOrderOutputData = z.infer<typeof GetOrderOutputSchema>;
 // Get All
 export const GetAllOrderQuerySchema = z.object({
   orderStatus: z.enum(OrderStatus).optional(),
-  search: z.string().optional(),
+  orderSearch: z.string().optional(),
   teamId: z.cuid2().optional(),
   from: z.string().optional(),
   to: z.string().optional(),

@@ -25,7 +25,7 @@ export default async function page({ params }: Props) {
 
       <PageItemContainer>
         <Suspense>
-          <Search placeholder={"Search for a product"} searchField={"search"} />
+          <Search placeholder={"Search for a product"} searchField={"productSearch"} />
         </Suspense>
         <Spacer />
         <FormButton asChild>
