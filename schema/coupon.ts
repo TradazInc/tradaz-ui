@@ -50,6 +50,21 @@ export const GetAllCouponOutputSchema = createFetchResponseSchema(
     isActive: z.boolean(),
     startsAt: z.iso.datetime(),
     endsAt: z.iso.datetime(),
+    memberId: z.cuid2().nullable(),
+    member: z
+      .object({
+        id: z.cuid2(),
+        role: z.string(),
+        createdAt: z.iso.datetime(),
+        userId: z.cuid2(),
+        user: z.object({
+          id: z.cuid2(),
+          name: z.string(),
+          email: z.string(),
+          image: z.string().nullable(),
+        }),
+      })
+      .nullable(),
   }),
 );
 export type GetAllCouponOutputData = z.infer<typeof GetAllCouponOutputSchema>;
@@ -96,7 +111,8 @@ const CouponInputBaseSchema = z.object({
 
   endsAt: z.iso.date({ error: "end date is required" }),
 
-  memberId: z.cuid2().optional(),
+  // null removes the coupon's member on update
+  memberId: z.cuid2().nullable().optional(),
 });
 
 export const CreateCouponInputSchema = CouponInputBaseSchema.superRefine(
@@ -166,6 +182,7 @@ export const emptyCoupon: CreateCouponInputData = {
   isActive: true,
   startsAt: "",
   endsAt: "",
+  memberId: undefined,
 };
 
 export const formCoupon = (
@@ -181,4 +198,5 @@ export const formCoupon = (
   // the api sends ISO datetimes, the date pickers use YYYY-MM-DD
   startsAt: coupon.startsAt.slice(0, 10),
   endsAt: coupon.endsAt.slice(0, 10),
+  memberId: coupon.memberId,
 });

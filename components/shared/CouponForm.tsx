@@ -36,6 +36,7 @@ import { EditIconButton } from "./EditIconButton";
 import FormButton from "./FormButton";
 import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
+import MemberSearch from "./MemberSearch";
 
 interface Props {
   coupon?: GetAllCouponOutputItemData;
@@ -107,13 +108,50 @@ export const couponDialog = createOverlay<Props>(({ coupon, ...props }) => {
                 </Stack>
 
                 <Fieldset.Content>
-                  <Field.Root required invalid={!!errors.name}>
-                    <Field.Label>
-                      Name <Field.RequiredIndicator />
-                    </Field.Label>
-                    <Input placeholder="e.g., Holiday" {...register("name")} />
-                    <Field.ErrorText>{errors.name?.message}</Field.ErrorText>
-                  </Field.Root>
+                  <FormInputGrid>
+                    <Field.Root required invalid={!!errors.name}>
+                      <Field.Label>
+                        Name <Field.RequiredIndicator />
+                      </Field.Label>
+                      <Input
+                        placeholder="e.g., Holiday"
+                        {...register("name")}
+                      />
+                      <Field.ErrorText>{errors.name?.message}</Field.ErrorText>
+                    </Field.Root>
+
+                    <Controller
+                      control={control}
+                      name="memberId"
+                      render={({ field }) => (
+                        <Field.Root invalid={!!errors.memberId}>
+                          <Field.Label>Member</Field.Label>
+                          <MemberSearch
+                            businessId={businessId}
+                            searchField={"memberSearch"}
+                            placeholder={"Search for a member"}
+                            defaultMember={coupon?.member}
+                            maxW={"full"}
+                            name={field.name}
+                            disabled={field.disabled}
+                            value={field.value ? [field.value] : []}
+                            onValueChange={({ value }) => {
+                              // null also clears the member on update
+                              field.onChange(value[0] ?? null);
+                              field.onBlur();
+                            }}
+                            onInteractOutside={() => field.onBlur()}
+                          />
+                          <Field.HelperText>
+                            Leave empty to make the coupon available to everyone
+                          </Field.HelperText>
+                          <Field.ErrorText>
+                            {errors.memberId?.message}
+                          </Field.ErrorText>
+                        </Field.Root>
+                      )}
+                    />
+                  </FormInputGrid>
 
                   <FormInputGrid>
                     <Field.Root required invalid={!!errors.code}>

@@ -22,23 +22,27 @@ import { LuSearch } from "react-icons/lu";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useDebouncedCallback } from "use-debounce";
 
-interface Props {
+type Props = {
   businessId: string | undefined;
   placeholder: string;
   searchField: string;
-  onSelect?: (member: GetAllMemberOutputItemData) => void;
-}
+  defaultMember?: GetAllMemberOutputItemData | null;
+} & Omit<Combobox.RootProps<GetAllMemberOutputItemData>, "collection">;
 
 const MemberSearch = ({
   businessId,
   placeholder,
   searchField,
-  onSelect,
+  defaultMember,
+  onInputValueChange,
+  invalid,
+  ...rootProps
 }: Props) => {
   const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const scrollId = useId();
+  const searchValue = searchParams.get(searchField) ?? "";
 
   const handleSearch = useDebouncedCallback((searchValue: string) => {
     const params = new URLSearchParams(searchParams);
@@ -59,24 +63,33 @@ const MemberSearch = ({
   const collection = useMemo(
     () =>
       createListCollection({
-        items: members,
+        // keep the assigned member listed until the user starts searching
+        items:
+          defaultMember &&
+          !searchValue &&
+          !members.some((member) => member.id === defaultMember.id)
+            ? [defaultMember, ...members]
+            : members,
         itemToString: (item) => item.user.name,
         itemToValue: (item) => item.id,
       }),
-    [members],
+    [members, defaultMember, searchValue],
   );
 
   return (
     <Combobox.Root
+      {...rootProps}
       maxW={"sm"}
       width={"full"}
-      invalid={!!error}
-      collection={collection}
-      selectionBehavior={"clear"}
-      defaultInputValue={searchParams.get(searchField) ?? ""}
-      onInputValueChange={(e) => handleSearch(e.inputValue)}
-      onValueChange={(e) => e.items[0] && onSelect?.(e.items[0])}
+      defaultInputValue={searchValue}
       positioning={{ sameWidth: false, placement: "bottom-start" }}
+      invalid={invalid || error ? true : undefined}
+      collection={collection}
+      onInputValueChange={(e) => {
+        if (e.reason === "input-change" || e.reason === "clear-trigger")
+          handleSearch(e.inputValue);
+        onInputValueChange?.(e);
+      }}
     >
       <Combobox.Control>
         <InputGroup startElement={<LuSearch />}>
