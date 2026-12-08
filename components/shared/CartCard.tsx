@@ -9,12 +9,13 @@ import { CardDeleteButton } from "./CardDeleteButton";
 import { CardViewButton } from "./CardViewButton";
 
 interface Props {
+  index: number;
   href: string;
   cart: GetAllCartsOutputItemData;
   onClick: (id: string) => void;
 }
 
-const CartCard = ({ cart, href, onClick }: Props) => {
+const CartCard = ({ index, cart, href, onClick }: Props) => {
   return (
     <Card.Root size={"sm"}>
       <Card.Body asChild>
@@ -28,7 +29,7 @@ const CartCard = ({ cart, href, onClick }: Props) => {
           <Stack>
             <HStack justifyContent={"flex-start"}>
               <Text fontWeight={"semibold"} textStyle={"sm"} maxW={28} truncate>
-                Cart {cart.id}
+                Cart {index}
               </Text>
               <Span asChild color={"fg.muted"} textStyle={"sm"}>
                 <time dateTime={cart.createdAt}>
