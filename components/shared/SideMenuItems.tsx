@@ -187,15 +187,15 @@ export const businessItems: SideMenuItem[] = [
     icon: <LuLandmark />,
     children: [
       {
-        label: "Sales",
+        label: "Orders",
         icon: <LuFileText />,
-        path: "/sales",
+        path: "/orders",
         permission: { orders: ["read"] },
       },
       {
-        label: "Vendor Sales",
+        label: "Vendor Orders",
         icon: <LuStore />,
-        path: "/vendor-sales",
+        path: "/vendor-orders",
         permission: { vendors: ["read"] },
       },
       {
@@ -341,9 +341,9 @@ export const storeItems: SideMenuItem[] = [
     icon: <LuLandmark />,
     children: [
       {
-        label: "Sales",
+        label: "Orders",
         icon: <LuFileText />,
-        path: "/sales",
+        path: "/orders",
         permission: { orders: ["read"] },
       },
       {
