@@ -337,7 +337,7 @@ export const storeItems: SideMenuItem[] = [
     ],
   },
   {
-    label: "Operations & Finance",
+    label: "Finance & Sales",
     icon: <LuLandmark />,
     children: [
       {
