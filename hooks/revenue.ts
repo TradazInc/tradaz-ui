@@ -3,6 +3,7 @@ import { apiClient, apiConfig } from "@/lib/apiClient";
 import { scopeHeaders } from "@/utilities/scopeHeaders";
 import {
   CreateRevenueInputData,
+  DeleteRevenueImageInputData,
   GetAllRevenueOutputData,
   GetAllRevenueQuerySchema,
   UpdateRevenueInputData,
@@ -73,5 +74,22 @@ export const useRemoveRevenue = (organizationId: string | undefined) => {
         headers: scopeHeaders(organizationId),
         ...apiConfig,
       }),
+  );
+};
+
+export const useRemoveRevenueImages = (organizationId: string | undefined) => {
+  const { mutate } = useSWRConfig();
+
+  return useSWRMutation(
+    unstable_serialize(cache.cursorKey(REVENUE_KEY, { organizationId })),
+    (key, { arg }: { arg: DeleteRevenueImageInputData }) =>
+      apiClient("@post/api/revenue/image/delete", {
+        body: arg,
+        headers: scopeHeaders(organizationId),
+        ...apiConfig,
+      }),
+    {
+      onSuccess: (data) => mutate(cache.scopedKey(REVENUE_KEY, data.revenueId)),
+    },
   );
 };

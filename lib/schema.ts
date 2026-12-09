@@ -54,6 +54,8 @@ import { Gateway } from "@/schema/enums";
 import {
   CreateExpenseInputSchema,
   CreateExpenseOutputSchema,
+  DeleteExpenseImageInputSchema,
+  DeleteExpenseImageOutputSchema,
   DeleteExpenseParamSchema,
   GetAllExpenseOutputSchema,
   GetAllExpenseQuerySchema,
@@ -137,6 +139,8 @@ import {
 import {
   CreateRevenueInputSchema,
   CreateRevenueOutputSchema,
+  DeleteRevenueImageInputSchema,
+  DeleteRevenueImageOutputSchema,
   DeleteRevenueParamSchema,
   GetAllRevenueOutputSchema,
   GetAllRevenueQuerySchema,
@@ -251,6 +255,10 @@ export const schema = createSchema(
     },
     "@delete/api/expense/:id": {
       params: DeleteExpenseParamSchema,
+    },
+    "@post/api/expense/image/delete": {
+      input: DeleteExpenseImageInputSchema,
+      output: DeleteExpenseImageOutputSchema,
     },
 
     // Finance
@@ -402,6 +410,10 @@ export const schema = createSchema(
     },
     "@delete/api/revenue/:id": {
       params: DeleteRevenueParamSchema,
+    },
+    "@post/api/revenue/image/delete": {
+      input: DeleteRevenueImageInputSchema,
+      output: DeleteRevenueImageOutputSchema,
     },
 
     // Shipping configs

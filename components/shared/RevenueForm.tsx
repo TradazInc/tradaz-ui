@@ -1,8 +1,12 @@
 "use client";
 
 import { toaster } from "@/components/ui/toaster";
-import { MAX_FILE_SIZE } from "@/data/constants";
-import { useAddRevenue, useUpdateRevenue } from "@/hooks/revenue";
+import { MAX_FILE_SIZE, MAX_FILES } from "@/data/constants";
+import {
+  useAddRevenue,
+  useRemoveRevenueImages,
+  useUpdateRevenue,
+} from "@/hooks/revenue";
 import { useStores } from "@/hooks/store";
 import {
   CreateRevenueInputData,
@@ -12,6 +16,7 @@ import {
   RevenueOutputData,
 } from "@/schema/revenue";
 import { computePath } from "@/utilities/computePath";
+import { deleteRow } from "@/utilities/deleteRow";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import {
   Button,
@@ -28,7 +33,7 @@ import {
 } from "@chakra-ui/react";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useParams, useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { FormFieldset } from "./FormFieldset";
 import FormInputGrid from "./FormInputGrid";
@@ -43,7 +48,9 @@ const RevenueForm = ({ revenue }: Props) => {
   const { businessId } = useParams<{ businessId?: string }>();
   const add = useAddRevenue(businessId);
   const update = useUpdateRevenue(businessId);
-  const isMutating = add.isMutating || update.isMutating;
+  const removeImages = useRemoveRevenueImages(businessId);
+  const [isPending, setIsPending] = useState(false);
+  const isMutating = add.isMutating || update.isMutating || isPending;
   const { data, isLoading, error, mutate } = useStores(businessId);
   const { push } = useRouter();
 
@@ -61,6 +68,8 @@ const RevenueForm = ({ revenue }: Props) => {
     reset,
     control,
     register,
+    setValue,
+    getValues,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
   } = useForm({
@@ -68,6 +77,27 @@ const RevenueForm = ({ revenue }: Props) => {
     defaultValues: revenue ? formRevenue(revenue) : emptyRevenue,
     mode: "onBlur",
   });
+
+  const removeImage = async (index: number) => {
+    const images = getValues("images");
+    try {
+      setIsPending(true);
+      await deleteRow(
+        images[index]?.id,
+        (id) => removeImages.trigger([id]),
+        "receipt",
+      );
+      setValue(
+        "images",
+        images.filter((_, i) => i !== index),
+        { shouldDirty: true, shouldValidate: true },
+      );
+    } catch {
+      // Error displayed by toaster
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   const save = (data: CreateRevenueInputData) =>
     revenue ? update.trigger({ id: revenue.id, data }) : add.trigger(data);
@@ -106,38 +136,26 @@ const RevenueForm = ({ revenue }: Props) => {
       <Fieldset.Content>
         <Controller
           control={control}
-          name={"recieptUrl"}
+          name={"images"}
           render={({ field, fieldState }) => (
             <Field.Root required invalid={!!fieldState.error}>
               <Field.Label>
-                Receipt <Field.RequiredIndicator />
+                Receipts <Field.RequiredIndicator />
               </Field.Label>
               <UploadDialog
-                maxFiles={1}
+                disabled={isPending}
+                maxFiles={MAX_FILES}
                 maxFileSize={MAX_FILE_SIZE}
-                disabled={field.disabled}
-                value={field.value ? [field.value] : []}
+                value={field.value.map(({ url }) => url)}
                 onUpload={(url) => {
-                  field.onChange(url);
+                  field.onChange([...getValues("images"), { url }]); // merge existing image data
                   field.onBlur();
                 }}
+                onRemove={removeImage}
+                removeDisabled={!!revenue && field.value.length === 1}
               />
-              {field.value && (
-                <Button
-                  w={"full"}
-                  size={"sm"}
-                  type={"button"}
-                  variant={"subtle"}
-                  onClick={() => {
-                    field.onChange("");
-                    field.onBlur();
-                  }}
-                >
-                  Remove receipt
-                </Button>
-              )}
               <Field.HelperText>
-                Upload a photo of the revenue receipt
+                Upload photos of the revenue receipts
               </Field.HelperText>
               <Field.ErrorText>{fieldState.error?.message}</Field.ErrorText>
             </Field.Root>

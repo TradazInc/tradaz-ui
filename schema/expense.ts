@@ -1,14 +1,21 @@
+import { MAX_FILES } from "@/data/constants";
 import { z } from "zod";
 import { createFetchResponseSchema } from "../utilities/fetchResponse";
 
 /* Output Base Schemas */
+const ExpenseImageOutputSchema = z.object({
+  id: z.cuid2(),
+  url: z.url(),
+  expenseId: z.string(),
+});
+
 // amount is a Prisma Decimal, serialized as a string over JSON
 export const ExpenseOutputSchema = z.object({
   id: z.cuid2(),
   name: z.string(),
   description: z.string(),
   amount: z.coerce.number(),
-  recieptUrl: z.url(),
+  images: z.array(ExpenseImageOutputSchema),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   organizationId: z.cuid2(),
@@ -52,7 +59,16 @@ export const CreateExpenseInputSchema = z.object({
     .number({ error: "amount is required" })
     .positive({ error: "amount cannot be negative or zero" }),
 
-  recieptUrl: z.url({ error: "enter a valid reciept url" }),
+  // the id is only used to delete removed images, the api matches images by url
+  images: z
+    .array(
+      z.object({
+        id: z.cuid2().optional(),
+        url: z.url({ error: "enter a valid receipt url" }),
+      }),
+    )
+    .min(1, { error: "add at least one receipt" })
+    .max(MAX_FILES, { error: `at most ${MAX_FILES} receipts` }),
 
   teamId: z.cuid2().optional(),
 });
@@ -74,11 +90,20 @@ export const DeleteExpenseParamSchema = z.object({
 });
 export type DeleteExpenseParamData = z.infer<typeof DeleteExpenseParamSchema>;
 
+export const DeleteExpenseImageInputSchema = z.array(z.cuid2()).nonempty();
+export type DeleteExpenseImageInputData = z.infer<
+  typeof DeleteExpenseImageInputSchema
+>;
+export const DeleteExpenseImageOutputSchema = z.object({
+  count: z.number(),
+  expenseId: z.cuid2(),
+});
+
 export const emptyExpense: CreateExpenseInputData = {
   name: "",
   description: "",
   amount: 0,
-  recieptUrl: "",
+  images: [],
 };
 
 export const formExpense = (
@@ -87,6 +112,6 @@ export const formExpense = (
   name: expense.name,
   description: expense.description,
   amount: expense.amount,
-  recieptUrl: expense.recieptUrl,
+  images: expense.images.map(({ id, url }) => ({ id, url })),
   teamId: expense.teamId ?? undefined,
 });

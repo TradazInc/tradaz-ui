@@ -1,14 +1,21 @@
+import { MAX_FILES } from "@/data/constants";
 import { z } from "zod";
 import { createFetchResponseSchema } from "../utilities/fetchResponse";
 
 /* Output Base Schemas */
+const RevenueImageOutputSchema = z.object({
+  id: z.cuid2(),
+  url: z.url(),
+  revenueId: z.string(),
+});
+
 // amount is a Prisma Decimal, serialized as a string over JSON
 export const RevenueOutputBaseSchema = z.object({
   id: z.cuid2(),
   name: z.string(),
   description: z.string(),
   amount: z.coerce.number(),
-  recieptUrl: z.url(),
+  images: z.array(RevenueImageOutputSchema),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   organizationId: z.cuid2(),
@@ -53,7 +60,16 @@ export const CreateRevenueInputSchema = z.object({
     .number({ error: "amount is required" })
     .positive({ error: "amount cannot be negative or zero" }),
 
-  recieptUrl: z.url({ error: "enter a valid reciept url" }),
+  // the id is only used to delete removed images, the api matches images by url
+  images: z
+    .array(
+      z.object({
+        id: z.cuid2().optional(),
+        url: z.url({ error: "enter a valid receipt url" }),
+      }),
+    )
+    .min(1, { error: "add at least one receipt" })
+    .max(MAX_FILES, { error: `at most ${MAX_FILES} receipts` }),
 
   teamId: z.cuid2().optional(),
 });
@@ -75,11 +91,20 @@ export const DeleteRevenueParamSchema = z.object({
 });
 export type DeleteRevenueParamData = z.infer<typeof DeleteRevenueParamSchema>;
 
+export const DeleteRevenueImageInputSchema = z.array(z.cuid2()).nonempty();
+export type DeleteRevenueImageInputData = z.infer<
+  typeof DeleteRevenueImageInputSchema
+>;
+export const DeleteRevenueImageOutputSchema = z.object({
+  count: z.number(),
+  revenueId: z.cuid2(),
+});
+
 export const emptyRevenue: CreateRevenueInputData = {
   name: "",
   description: "",
   amount: 0,
-  recieptUrl: "",
+  images: [],
 };
 
 export const formRevenue = (
@@ -88,6 +113,6 @@ export const formRevenue = (
   name: revenue.name,
   description: revenue.description,
   amount: revenue.amount,
-  recieptUrl: revenue.recieptUrl,
+  images: revenue.images.map(({ id, url }) => ({ id, url })),
   teamId: revenue.teamId ?? undefined,
 });

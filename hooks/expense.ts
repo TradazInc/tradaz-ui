@@ -3,6 +3,7 @@ import { apiClient, apiConfig } from "@/lib/apiClient";
 import { scopeHeaders } from "@/utilities/scopeHeaders";
 import {
   CreateExpenseInputData,
+  DeleteExpenseImageInputData,
   GetAllExpenseOutputData,
   GetAllExpenseQuerySchema,
   UpdateExpenseInputData,
@@ -73,5 +74,23 @@ export const useRemoveExpense = (organizationId: string | undefined) => {
         headers: scopeHeaders(organizationId),
         ...apiConfig,
       }),
+  );
+};
+
+export const useRemoveExpenseImages = (organizationId: string | undefined) => {
+  const { mutate } = useSWRConfig();
+
+  return useSWRMutation(
+    unstable_serialize(cache.cursorKey(EXPENSES_KEY, { organizationId })),
+    (key, { arg }: { arg: DeleteExpenseImageInputData }) =>
+      apiClient("@post/api/expense/image/delete", {
+        body: arg,
+        headers: scopeHeaders(organizationId),
+        ...apiConfig,
+      }),
+    {
+      onSuccess: (data) =>
+        mutate(cache.scopedKey(EXPENSES_KEY, data.expenseId)),
+    },
   );
 };
