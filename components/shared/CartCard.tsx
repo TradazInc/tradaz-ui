@@ -1,7 +1,7 @@
 "use client";
 
 import { GetAllCartsOutputItemData } from "@/schema/cart";
-import { Avatar, Card, HStack, Span, Stack, Text } from "@chakra-ui/react";
+import { Avatar, Card, HStack, Stack, Text } from "@chakra-ui/react";
 import { formatDistanceToNowStrict } from "date-fns";
 import NextLink from "next/link";
 import { MdShoppingCartCheckout } from "react-icons/md";
