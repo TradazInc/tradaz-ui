@@ -26,7 +26,7 @@ const CartCard = ({ cart, href, onClick }: Props) => {
           </Avatar.Root>
 
           <Stack>
-            <Stack justifyContent={"flex-start"}>
+            <Stack justifyContent={"flex-start"} gapY={0.5}>
               <Text fontWeight={"semibold"} textStyle={"sm"}>
                 Cart {cart.id}
               </Text>
