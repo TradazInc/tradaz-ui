@@ -25,11 +25,18 @@ import { EditIconButton } from "./EditIconButton";
 interface Props {
   initialMembers: Promise<GetAllMemberOutputData[]>;
   businessId: string | undefined;
-  // pass the same filter to getMembers for initialMembers
-  roleFilter?: MemberRoleFilter;
+  roleFilter?: MemberRoleFilter; // pass the same filter to getMembers for initialMembers
+  emptyTitle?: string;
+  emptyDescription?: string;
 }
 
-const MemberTable = ({ businessId, initialMembers, roleFilter }: Props) => {
+const MemberTable = ({
+  businessId,
+  initialMembers,
+  roleFilter,
+  emptyTitle = "No members found",
+  emptyDescription = "Invite a new member",
+}: Props) => {
   const { data, error, mutate, setSize, size } = useMembers(
     businessId,
     { fallbackData: initialMembers },
@@ -57,9 +64,7 @@ const MemberTable = ({ businessId, initialMembers, roleFilter }: Props) => {
   };
 
   if (data && members.length === 0) {
-    return (
-      <EmptyPage title="No members found" description="Invite a new member" />
-    );
+    return <EmptyPage title={emptyTitle} description={emptyDescription} />;
   }
 
   return (

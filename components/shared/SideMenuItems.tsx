@@ -163,9 +163,9 @@ export const businessItems: SideMenuItem[] = [
     icon: <LuUsers />,
     children: [
       {
-        label: "Members",
-        icon: <LuUsers />,
-        path: "/members",
+        label: "Customers",
+        icon: <LuUser />,
+        path: "/customers",
         permission: { member: ["read"] },
       },
       {
@@ -175,10 +175,22 @@ export const businessItems: SideMenuItem[] = [
         permission: { organization: ["update"] },
       },
       {
+        label: "Staff",
+        icon: <LuUsers />,
+        path: "/staff",
+        permission: { member: ["read"] },
+      },
+      {
         label: "Invitations",
         icon: <LuMail />,
         path: "/invitations",
         permission: { invitation: ["create"] },
+      },
+      {
+        label: "Vendors",
+        icon: <LuStore />,
+        path: "/vendors",
+        permission: { member: ["read"] },
       },
     ],
   },

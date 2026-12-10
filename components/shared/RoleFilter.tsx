@@ -14,9 +14,10 @@ import { useMemo } from "react";
 interface Props {
   businessId: string | undefined;
   placeholder: string;
+  excludeRoles?: string[];
 }
 
-const RoleFilter = ({ businessId, placeholder }: Props) => {
+const RoleFilter = ({ businessId, placeholder, excludeRoles }: Props) => {
   const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -25,11 +26,13 @@ const RoleFilter = ({ businessId, placeholder }: Props) => {
 
   const roles = useMemo(() => {
     const customRoles = (data ?? []).map((r) => r.role);
-    const all = Array.from(new Set([...Object.keys(orgRoles), ...customRoles]));
+    const all = Array.from(
+      new Set([...Object.keys(orgRoles), ...customRoles]),
+    ).filter((role) => !excludeRoles?.includes(role));
     return createListCollection({
       items: all.map((role) => ({ label: role, value: role })),
     });
-  }, [data]);
+  }, [data, excludeRoles]);
 
   const handleRole = (role: string | undefined) => {
     const params = new URLSearchParams(searchParams);
