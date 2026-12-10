@@ -119,7 +119,7 @@ export const businessItems: SideMenuItem[] = [
     label: "Dashboard",
     icon: <LuUser />,
     children: [
-      { label: "Stores", icon: <FaStore />, path: "/" },
+      { label: "Branches", icon: <FaStore />, path: "/" },
       {
         label: "Analytics",
         icon: <MdOutlineAnalytics />,
