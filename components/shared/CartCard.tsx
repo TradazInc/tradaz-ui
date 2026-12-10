@@ -26,18 +26,18 @@ const CartCard = ({ cart, href, onClick }: Props) => {
           </Avatar.Root>
 
           <Stack>
-            <HStack justifyContent={"flex-start"}>
-              <Text fontWeight={"semibold"} textStyle={"sm"} maxW={28} truncate>
+            <Stack justifyContent={"flex-start"}>
+              <Text fontWeight={"semibold"} textStyle={"sm"}>
                 Cart {cart.id}
               </Text>
-              <Span asChild color={"fg.muted"} textStyle={"sm"}>
+              <Text asChild color={"fg.muted"} textStyle={"sm"}>
                 <time dateTime={cart.createdAt}>
                   {formatDistanceToNowStrict(new Date(cart.createdAt), {
                     addSuffix: true,
                   })}
                 </time>
-              </Span>
-            </HStack>
+              </Text>
+            </Stack>
 
             <Card.Description>
               {[
