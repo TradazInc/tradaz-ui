@@ -68,10 +68,9 @@ const CartGrid = ({ initialCarts, businessId, storeId }: Props) => {
       >
         <GridContainer pb={12} gap={2}>
           <For each={carts}>
-            {(cart, index) => (
+            {(cart) => (
               <GridItem key={cart.id} colSpan={1}>
                 <CartCard
-                  index={index}
                   cart={cart}
                   onClick={handleDelete}
                   href={`${computePath(businessId, storeId)}/carts/${cart.id}`}
