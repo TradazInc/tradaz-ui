@@ -3,7 +3,7 @@ import React from "react";
 import { AiOutlineAccountBook } from "react-icons/ai";
 import { BsCashCoin } from "react-icons/bs";
 import { CgWebsite } from "react-icons/cg";
-import { FaMoneyBillTrendUp } from "react-icons/fa6";
+import { FaMoneyBillTrendUp, FaStore } from "react-icons/fa6";
 import {
   LuCheck,
   LuFileText,
@@ -58,7 +58,7 @@ export const dashboardItems: SideMenuItem[] = [
     label: "Dashboard",
     icon: <LuUser />,
     children: [
-      { label: "Overview", icon: <RxDashboard />, path: "/" },
+      { label: "Stores", icon: <FaStore />, path: "/" },
       {
         label: "Invitations",
         icon: <LuMail />,
