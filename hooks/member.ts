@@ -4,6 +4,7 @@ import { authClient, authConfig } from "@/lib/authClient";
 import {
   GetAllMemberOutputData,
   GetAllMemberQuerySchema,
+  MemberRoleFilter,
 } from "@/schema/member";
 import { cache } from "@/utilities/cacheKey";
 import { scopeHeaders } from "@/utilities/scopeHeaders";
@@ -18,12 +19,14 @@ import { useSearchQuery } from "./searchQuery";
 export const useMembers = (
   organizationId: string | undefined,
   config?: SWRInfiniteConfiguration<GetAllMemberOutputData, Error>,
+  roleFilter?: MemberRoleFilter, // fixed role filters, e.g. { excludeRole: ["customer"] } for a staff picker
 ) => {
   const query = useSearchQuery(GetAllMemberQuerySchema);
 
   return useSWRInfinite(
     cache.cursorKey(MEMBER_KEY, {
       ...query,
+      ...roleFilter,
       organizationId,
     }),
     ([key, query]) =>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMembers } from "@/hooks/member";
-import { GetAllMemberOutputItemData } from "@/schema/member";
+import { GetAllMemberOutputItemData, MemberRoleFilter } from "@/schema/member";
 import { parseCursorData } from "@/utilities/parsePageData";
 import {
   Avatar,
@@ -27,6 +27,7 @@ type Props = {
   placeholder: string;
   searchField: string;
   defaultMember?: GetAllMemberOutputItemData | null;
+  roleFilter?: MemberRoleFilter;
 } & Omit<Combobox.RootProps<GetAllMemberOutputItemData>, "collection">;
 
 const MemberSearch = ({
@@ -34,6 +35,7 @@ const MemberSearch = ({
   placeholder,
   searchField,
   defaultMember,
+  roleFilter,
   onInputValueChange,
   invalid,
   ...rootProps
@@ -54,6 +56,7 @@ const MemberSearch = ({
   const { data, error, isLoading, mutate, setSize, size } = useMembers(
     businessId,
     { keepPreviousData: true },
+    roleFilter,
   );
   const { flatData: members, hasMore } = useMemo(
     () => parseCursorData(data),

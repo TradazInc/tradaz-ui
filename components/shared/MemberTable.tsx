@@ -3,7 +3,7 @@
 import EmptyPage from "@/components/shared/EmptyPage";
 import { toaster } from "@/components/ui/toaster";
 import { useMembers, useRemoveMember } from "@/hooks/member";
-import { GetAllMemberOutputData } from "@/schema/member";
+import { GetAllMemberOutputData, MemberRoleFilter } from "@/schema/member";
 import { errorToastOptions } from "@/utilities/errorToastOptions";
 import { parseCursorData } from "@/utilities/parsePageData";
 import {
@@ -25,12 +25,16 @@ import { EditIconButton } from "./EditIconButton";
 interface Props {
   initialMembers: Promise<GetAllMemberOutputData[]>;
   businessId: string | undefined;
+  // pass the same filter to getMembers for initialMembers
+  roleFilter?: MemberRoleFilter;
 }
 
-const MemberTable = ({ businessId, initialMembers }: Props) => {
-  const { data, error, mutate, setSize, size } = useMembers(businessId, {
-    fallbackData: initialMembers,
-  });
+const MemberTable = ({ businessId, initialMembers, roleFilter }: Props) => {
+  const { data, error, mutate, setSize, size } = useMembers(
+    businessId,
+    { fallbackData: initialMembers },
+    roleFilter,
+  );
   const { flatData: members, hasMore } = useMemo(
     () => parseCursorData(data),
     [data],
