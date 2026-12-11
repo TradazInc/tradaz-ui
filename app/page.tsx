@@ -234,7 +234,7 @@ const companyMenuItems: HopePageMenuItem[] = [
   {
     icon: <FaReadme />,
     title: "About Us",
-    description: "Learn why businesse choose Tradaz",
+    description: "Learn why businesses choose Tradaz",
     href: "/",
   },
   {
