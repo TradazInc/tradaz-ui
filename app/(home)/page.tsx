@@ -27,7 +27,7 @@ import { MdOutlineInventory2, MdWorkOutline } from "react-icons/md";
 
 export default function page() {
   return (
-    <PageContainer px={16}>
+    <PageContainer px={28}>
       <PageItemContainer h={6} mb={4}>
         <TradazLogo h={4} />
         <HomePageMenu data={solutionsMenuItems}>
@@ -103,7 +103,7 @@ export default function page() {
           </Text>
         </VStack>
 
-        <SimpleGrid columns={{ base: 1, md: 3 }} gap="10">
+        <SimpleGrid columns={{ base: 1, md: 3 }} gap={4}>
           {steps.map((step) => (
             <Box
               key={step.id}
