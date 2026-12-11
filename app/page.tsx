@@ -44,10 +44,10 @@ export default function page() {
         <Spacer />
 
         <ColorModeButton rounded="full" />
-        <Button variant={"outline"} size="sm" rounded="full" asChild>
+        <Button variant={"outline"} size={"sm"} asChild>
           <NextLink href="/merchant/signin">Sign In</NextLink>
         </Button>
-        <Button variant={"surface"} size="sm" rounded="full" asChild>
+        <Button variant={"surface"} size={"sm"} asChild>
           <NextLink href="/merchant/signin">Sign Up</NextLink>
         </Button>
       </PageItemContainer>
