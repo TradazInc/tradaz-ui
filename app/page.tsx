@@ -1,3 +1,10 @@
+import {
+  HomePageMenu,
+  HopePageMenuItem,
+} from "@/components/shared/HomePageMenu";
+import { PageContainer } from "@/components/shared/PageContainer";
+import { PageItemContainer } from "@/components/shared/PageItemContainer";
+import TradazLogo from "@/components/shared/TradazLogo";
 import { ColorModeButton } from "@/components/ui/color-mode";
 import {
   Box,
@@ -12,30 +19,37 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import Link from "next/link";
-import TradazLogo from "@/components/shared/TradazLogo";
-import { PageContainer } from "@/components/shared/PageContainer";
-import { PageItemContainer } from "@/components/shared/PageItemContainer";
+import NextLink from "next/link";
+import { FaGlobeAfrica, FaReadme } from "react-icons/fa";
+import { GiReceiveMoney } from "react-icons/gi";
+import { LuChevronDown, LuUsers } from "react-icons/lu";
+import { MdOutlineInventory2, MdWorkOutline } from "react-icons/md";
 
 export default function page() {
   return (
     <PageContainer p={8}>
       <PageItemContainer>
         <TradazLogo />
+        <HomePageMenu data={solutionsMenuItems}>
+          <Button variant={"ghost"}>
+            Solutions <LuChevronDown />
+          </Button>
+        </HomePageMenu>
+        <HomePageMenu data={companyMenuItems}>
+          <Button variant={"ghost"}>
+            Company <LuChevronDown />
+          </Button>
+        </HomePageMenu>
 
         <Spacer />
 
         <ColorModeButton rounded="full" />
-        <Link href="/merchant/signin">
-          <Button variant={"outline"} size="sm" rounded="full">
-            Sign In
-          </Button>
-        </Link>
-        <Link href="/merchant/signin">
-          <Button variant={"surface"} size="sm" rounded="full">
-            Sign Up
-          </Button>
-        </Link>
+        <Button variant={"outline"} size="sm" rounded="full" asChild>
+          <NextLink href="/merchant/signin">Sign In</NextLink>
+        </Button>
+        <Button variant={"surface"} size="sm" rounded="full" asChild>
+          <NextLink href="/merchant/signin">Sign Up</NextLink>
+        </Button>
       </PageItemContainer>
 
       <PageItemContainer>
@@ -145,7 +159,7 @@ export default function page() {
             </Text>
 
             <HStack gap={6}>
-              <Link href="/terms">
+              <NextLink href="/terms">
                 <Text
                   color="fg.muted"
                   fontSize="sm"
@@ -153,8 +167,8 @@ export default function page() {
                 >
                   Terms
                 </Text>
-              </Link>
-              <Link href="/privacy">
+              </NextLink>
+              <NextLink href="/privacy">
                 <Text
                   color="fg.muted"
                   fontSize="sm"
@@ -162,7 +176,7 @@ export default function page() {
                 >
                   Privacy
                 </Text>
-              </Link>
+              </NextLink>
             </HStack>
           </Flex>
         </Container>
@@ -186,5 +200,47 @@ const steps = [
     id: 3,
     title: "Create Branch",
     description: "Add your collections and start selling to your customers.",
+  },
+];
+
+const solutionsMenuItems: HopePageMenuItem[] = [
+  {
+    icon: <FaGlobeAfrica />,
+    title: "Sell Online",
+    description: "Get a website, custom domains, run sales etc.",
+    href: "/",
+  },
+  {
+    icon: <GiReceiveMoney />,
+    title: "Collect Payments",
+    description: "Recieve Local and International payments for your business",
+    href: "/",
+  },
+  {
+    icon: <MdOutlineInventory2 />,
+    title: "Manage Inventory",
+    description: "Generate SKUs and manage products",
+    href: "/",
+  },
+  {
+    icon: <LuUsers />,
+    title: "Manage Business Operations",
+    description: "Manage Staff, Store locations and Expenses",
+    href: "/",
+  },
+];
+
+const companyMenuItems: HopePageMenuItem[] = [
+  {
+    icon: <FaReadme />,
+    title: "About Us",
+    description: "Learn why businesse choose Tradaz",
+    href: "/",
+  },
+  {
+    icon: <MdWorkOutline />,
+    title: "Careers",
+    description: "Build the future of E-commerce with us",
+    href: "/",
   },
 ];
