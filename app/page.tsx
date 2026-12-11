@@ -27,8 +27,13 @@ export default function page() {
 
         <ColorModeButton rounded="full" />
         <Link href="/merchant/signin">
-          <Button size="sm" rounded="full">
-            Business
+          <Button variant={"outline"} size="sm" rounded="full">
+            Sign In
+          </Button>
+        </Link>
+        <Link href="/merchant/signin">
+          <Button variant={"surface"} size="sm" rounded="full">
+            Sign Up
           </Button>
         </Link>
       </PageItemContainer>
