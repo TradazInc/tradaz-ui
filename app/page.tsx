@@ -28,7 +28,7 @@ import { MdOutlineInventory2, MdWorkOutline } from "react-icons/md";
 export default function page() {
   return (
     <PageContainer p={8}>
-      <PageItemContainer>
+      <PageItemContainer maxH={20}>
         <TradazLogo />
         <HomePageMenu data={solutionsMenuItems}>
           <Button variant={"ghost"}>
