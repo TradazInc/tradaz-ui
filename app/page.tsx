@@ -27,16 +27,16 @@ import { MdOutlineInventory2, MdWorkOutline } from "react-icons/md";
 
 export default function page() {
   return (
-    <PageContainer p={8}>
-      <PageItemContainer>
-        <TradazLogo h={16} />
+    <PageContainer px={16}>
+      <PageItemContainer h={6} mb={4}>
+        <TradazLogo h={4} />
         <HomePageMenu data={solutionsMenuItems}>
-          <Button variant={"ghost"}>
+          <Button variant={"ghost"} size="sm">
             Solutions <LuChevronDown />
           </Button>
         </HomePageMenu>
         <HomePageMenu data={companyMenuItems}>
-          <Button variant={"ghost"}>
+          <Button variant={"ghost"} size="sm">
             Company <LuChevronDown />
           </Button>
         </HomePageMenu>
@@ -52,135 +52,131 @@ export default function page() {
         </Button>
       </PageItemContainer>
 
-      <PageItemContainer>
-        <SimpleGrid
-          columns={{ base: 1, md: 2 }}
-          gap={10}
-          alignItems="center"
-          mb={24}
+      <SimpleGrid
+        columns={{ base: 1, md: 2 }}
+        gap={10}
+        alignItems="center"
+        mb={24}
+      >
+        <VStack
+          gap="6"
+          alignItems={{ base: "center", md: "flex-start" }}
+          textAlign={{ base: "center", md: "left" }}
         >
-          <VStack
-            gap="6"
-            alignItems={{ base: "center", md: "flex-start" }}
-            textAlign={{ base: "center", md: "left" }}
+          <Heading
+            as="h1"
+            size="3xl"
+            fontWeight="extrabold"
+            letterSpacing="tight"
           >
-            <Heading
-              as="h1"
-              size="3xl"
-              fontWeight="extrabold"
-              letterSpacing="tight"
-            >
-              Welcome to{" "}
-              <Text as="span" color="green.500">
-                Tradaz
-              </Text>
-            </Heading>
-
-            <Text fontSize="xl" color="fg.muted">
-              A tailored e-commerce platform for business owners. Streamline
-              your operations, manage your business, track sales and inventory
-              and scale your growth seamlessly.
+            Welcome to{" "}
+            <Text as="span" color="green.500">
+              Tradaz
             </Text>
-          </VStack>
+          </Heading>
 
-          <Box w="full" display="flex" justifyContent="center">
-            <Image
-              src="/hero.png"
-              alt="Tradaz hero image"
-              objectFit="cover"
-              maxH="450px"
-              w="full"
-            />
-          </Box>
-        </SimpleGrid>
+          <Text fontSize="xl" color="fg.muted">
+            A tailored e-commerce platform for business owners. Streamline your
+            operations, manage your business, track sales and inventory and
+            scale your growth seamlessly.
+          </Text>
+        </VStack>
 
-        <Box as="section">
-          <VStack gap="3" textAlign="center" mb={16}>
-            <Heading as="h2" size="xl">
-              How to Join
-            </Heading>
-            <Text color="fg.muted" fontSize="lg">
-              Get your business up and running in three simple steps.
-            </Text>
-          </VStack>
-
-          <SimpleGrid columns={{ base: 1, md: 3 }} gap="10">
-            {steps.map((step) => (
-              <Box
-                key={step.id}
-                bg="bg.panel"
-                p={8}
-                rounded="2xl"
-                borderWidth="1px"
-                borderColor="bg.emphasized"
-                textAlign="center"
-                transition="transform 0.2s ease"
-                _hover={{ transform: "translateY(-5px)" }}
-              >
-                <Flex
-                  w={14}
-                  h={14}
-                  mx="auto"
-                  bg="green.500"
-                  color="white"
-                  rounded="full"
-                  align="center"
-                  justify="center"
-                  fontSize="2xl"
-                  fontWeight="bold"
-                  mb={6}
-                >
-                  {step.id}
-                </Flex>
-                <Heading as="h3" size="md" mb={4}>
-                  {step.title}
-                </Heading>
-                <Text color="fg.muted" lineHeight="tall">
-                  {step.description}
-                </Text>
-              </Box>
-            ))}
-          </SimpleGrid>
+        <Box w="full" display="flex" justifyContent="center">
+          <Image
+            src="/hero.png"
+            alt="Tradaz hero image"
+            objectFit="cover"
+            maxH="450px"
+            w="full"
+          />
         </Box>
-      </PageItemContainer>
+      </SimpleGrid>
 
-      <PageItemContainer>
-        <Container maxW="container.lg">
-          <Flex
-            direction={{ base: "column", md: "row" }}
-            justify="space-between"
-            align="center"
-            gap={4}
-          >
-            <TradazLogo />
+      <Box as="section">
+        <VStack gap="3" textAlign="center" mb={16}>
+          <Heading as="h2" size="xl">
+            How to Join
+          </Heading>
+          <Text color="fg.muted" fontSize="lg">
+            Get your business up and running in three simple steps.
+          </Text>
+        </VStack>
 
-            <Text color="fg.muted" fontSize="sm">
-              © {new Date().getFullYear()} Tradaz. All rights reserved.
-            </Text>
+        <SimpleGrid columns={{ base: 1, md: 3 }} gap="10">
+          {steps.map((step) => (
+            <Box
+              key={step.id}
+              bg="bg.panel"
+              p={8}
+              rounded="2xl"
+              borderWidth="1px"
+              borderColor="bg.emphasized"
+              textAlign="center"
+              transition="transform 0.2s ease"
+              _hover={{ transform: "translateY(-5px)" }}
+            >
+              <Flex
+                w={14}
+                h={14}
+                mx="auto"
+                bg="green.500"
+                color="white"
+                rounded="full"
+                align="center"
+                justify="center"
+                fontSize="2xl"
+                fontWeight="bold"
+                mb={6}
+              >
+                {step.id}
+              </Flex>
+              <Heading as="h3" size="md" mb={4}>
+                {step.title}
+              </Heading>
+              <Text color="fg.muted" lineHeight="tall">
+                {step.description}
+              </Text>
+            </Box>
+          ))}
+        </SimpleGrid>
+      </Box>
 
-            <HStack gap={6}>
-              <NextLink href="/terms">
-                <Text
-                  color="fg.muted"
-                  fontSize="sm"
-                  _hover={{ color: "green.500" }}
-                >
-                  Terms
-                </Text>
-              </NextLink>
-              <NextLink href="/privacy">
-                <Text
-                  color="fg.muted"
-                  fontSize="sm"
-                  _hover={{ color: "green.500" }}
-                >
-                  Privacy
-                </Text>
-              </NextLink>
-            </HStack>
-          </Flex>
-        </Container>
-      </PageItemContainer>
+      <Container maxW="container.lg">
+        <Flex
+          direction={{ base: "column", md: "row" }}
+          justify="space-between"
+          align="center"
+          gap={4}
+        >
+          <TradazLogo />
+
+          <Text color="fg.muted" fontSize="sm">
+            © {new Date().getFullYear()} Tradaz. All rights reserved.
+          </Text>
+
+          <HStack gap={6}>
+            <NextLink href="/terms">
+              <Text
+                color="fg.muted"
+                fontSize="sm"
+                _hover={{ color: "green.500" }}
+              >
+                Terms
+              </Text>
+            </NextLink>
+            <NextLink href="/privacy">
+              <Text
+                color="fg.muted"
+                fontSize="sm"
+                _hover={{ color: "green.500" }}
+              >
+                Privacy
+              </Text>
+            </NextLink>
+          </HStack>
+        </Flex>
+      </Container>
     </PageContainer>
   );
 }
