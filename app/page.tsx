@@ -8,54 +8,32 @@ import {
   Heading,
   Image,
   SimpleGrid,
+  Spacer,
   Text,
   VStack,
 } from "@chakra-ui/react";
 import Link from "next/link";
 import TradazLogo from "@/components/shared/TradazLogo";
+import { PageContainer } from "@/components/shared/PageContainer";
+import { PageItemContainer } from "@/components/shared/PageItemContainer";
 
 export default function page() {
   return (
-    <Box bg="bg" minH="100vh">
-      <Box
-        w="full"
-        top={0}
-        bg="bg.panel"
-        borderBottomWidth="1px"
-        borderColor="bg.emphasized"
-        position="fixed"
-        zIndex={2}
-      >
-        <Flex
-          maxW="container.lg"
-          mx="auto"
-          px={{ base: 4, md: 8 }}
-          py={2}
-          align="center"
-          justify="space-between"
-        >
-          <TradazLogo />
+    <PageContainer p={8}>
+      <PageItemContainer>
+        <TradazLogo />
 
-          <HStack gap="4">
-            <ColorModeButton rounded="full" />
+        <Spacer />
 
-            <HStack gap="2">
-              <Link href="/merchant/signin">
-                <Button
-                  variant="ghost"
-                  colorScheme="blue"
-                  size="sm"
-                  rounded="full"
-                >
-                  Business
-                </Button>
-              </Link>
-            </HStack>
-          </HStack>
-        </Flex>
-      </Box>
+        <ColorModeButton rounded="full" />
+        <Link href="/merchant/signin">
+          <Button size="sm" rounded="full">
+            Business
+          </Button>
+        </Link>
+      </PageItemContainer>
 
-      <Container maxW="container.lg" pt={32} pb={20}>
+      <PageItemContainer>
         <SimpleGrid
           columns={{ base: 1, md: 2 }}
           gap={10}
@@ -145,15 +123,9 @@ export default function page() {
             ))}
           </SimpleGrid>
         </Box>
-      </Container>
+      </PageItemContainer>
 
-      <Box
-        as="footer"
-        borderTopWidth="1px"
-        borderColor="bg.emphasized"
-        py={8}
-        mt="auto"
-      >
+      <PageItemContainer>
         <Container maxW="container.lg">
           <Flex
             direction={{ base: "column", md: "row" }}
@@ -189,8 +161,8 @@ export default function page() {
             </HStack>
           </Flex>
         </Container>
-      </Box>
-    </Box>
+      </PageItemContainer>
+    </PageContainer>
   );
 }
 
